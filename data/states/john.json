@@ -255,7 +255,8 @@
       "domain": "PHYSICAL_FITNESS",
       "checklist": [],
       "id": "promoted-global-1796051295709-3",
-      "updatedAt": "2026-11-30T07:17:50.109Z"
+      "updatedAt": "2026-11-30T15:09:27.542Z",
+      "dayOfWeek": 1
     },
     {
       "title": "Fingerstyle",
@@ -478,7 +479,7 @@
   "dailyStickyNotes": [],
   "dailyStickyColor": "mint",
   "iosNotes": [],
-  "_updatedAt": "2026-11-30T15:08:33.984Z",
-  "_updatedTimestamp": 1796051313984,
+  "_updatedAt": "2026-11-30T15:09:28.641Z",
+  "_updatedTimestamp": 1796051368641,
   "_resetTimestamp": 1796022991089
 }
