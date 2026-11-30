@@ -136,7 +136,7 @@
       "title": "Aagard’s calculation",
       "startTime": "08:00 AM",
       "durationMin": 45,
-      "completed": false,
+      "completed": true,
       "color": "#8b5cf6",
       "badge": "Chess",
       "domain": "CHESS",
@@ -144,13 +144,14 @@
       "date": "2026-11-30",
       "dayOfWeek": 1,
       "id": "task-1796023021847-chhia",
-      "updatedAt": "2026-11-30T07:17:01.847Z"
+      "updatedAt": "2026-11-30T08:56:24.814Z",
+      "completedAt": "2026-11-30T08:56:24.814Z"
     },
     {
       "title": "15+10 game and analysis",
       "startTime": "08:45 AM",
       "durationMin": 45,
-      "completed": false,
+      "completed": true,
       "color": "#8b5cf6",
       "badge": "Chess",
       "domain": "CHESS",
@@ -158,7 +159,8 @@
       "date": "2026-11-30",
       "dayOfWeek": 1,
       "id": "task-1796023042147-bpb2o",
-      "updatedAt": "2026-11-30T07:17:22.147Z"
+      "updatedAt": "2026-11-30T08:56:24.815Z",
+      "completedAt": "2026-11-30T08:56:24.815Z"
     },
     {
       "title": "Overall exercise",
@@ -399,7 +401,7 @@
   "dailyStickyNotes": [],
   "dailyStickyColor": "canary",
   "iosNotes": [],
-  "_updatedAt": "2026-11-30T08:56:14.421Z",
-  "_updatedTimestamp": 1796028974421,
+  "_updatedAt": "2026-11-30T08:56:25.910Z",
+  "_updatedTimestamp": 1796028985910,
   "_resetTimestamp": 1796022991089
 }
