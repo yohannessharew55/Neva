@@ -212,6 +212,13 @@
       "title": "CUSTOM Focus Session",
       "durationMinutes": 45,
       "notes": "CUSTOM completed block.",
+      "id": "ses-1796028967755"
+    },
+    {
+      "categoryId": "chess",
+      "title": "CUSTOM Focus Session",
+      "durationMinutes": 45,
+      "notes": "CUSTOM completed block.",
       "id": "ses-1796026251682"
     }
   ],
@@ -392,7 +399,7 @@
   "dailyStickyNotes": [],
   "dailyStickyColor": "canary",
   "iosNotes": [],
-  "_updatedAt": "2026-11-30T08:10:54.544Z",
-  "_updatedTimestamp": 1796026254544,
+  "_updatedAt": "2026-11-30T08:56:14.421Z",
+  "_updatedTimestamp": 1796028974421,
   "_resetTimestamp": 1796022991089
 }
