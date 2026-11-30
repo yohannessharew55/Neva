@@ -371,11 +371,11 @@
     }
   },
   "categoryOrder": [
+    "chess",
     "exercise",
     "art",
     "architecture",
     "trading",
-    "chess",
     "music",
     "devotion",
     "buffer"
@@ -384,7 +384,7 @@
   "dailyStickyNotes": [],
   "dailyStickyColor": "canary",
   "iosNotes": [],
-  "_updatedAt": "2026-11-30T07:19:27.713Z",
-  "_updatedTimestamp": 1796023167713,
+  "_updatedAt": "2026-11-30T07:19:38.040Z",
+  "_updatedTimestamp": 1796023178040,
   "_resetTimestamp": 1796022991089
 }
