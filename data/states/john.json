@@ -388,10 +388,10 @@
     }
   },
   "categoryOrder": [
+    "architecture",
     "chess",
     "exercise",
     "art",
-    "architecture",
     "trading",
     "music",
     "devotion",
@@ -401,7 +401,7 @@
   "dailyStickyNotes": [],
   "dailyStickyColor": "canary",
   "iosNotes": [],
-  "_updatedAt": "2026-11-30T08:56:25.910Z",
-  "_updatedTimestamp": 1796028985910,
+  "_updatedAt": "2026-11-30T09:17:38.430Z",
+  "_updatedTimestamp": 1796030258430,
   "_resetTimestamp": 1796022991089
 }
