@@ -206,7 +206,15 @@
   "workouts": [],
   "meals": [],
   "goals": [],
-  "sessions": [],
+  "sessions": [
+    {
+      "categoryId": "chess",
+      "title": "CUSTOM Focus Session",
+      "durationMinutes": 45,
+      "notes": "CUSTOM completed block.",
+      "id": "ses-1796026251682"
+    }
+  ],
   "reviews": [],
   "categoryPlans": {
     "exercise": {
@@ -384,7 +392,7 @@
   "dailyStickyNotes": [],
   "dailyStickyColor": "canary",
   "iosNotes": [],
-  "_updatedAt": "2026-11-30T07:19:38.040Z",
-  "_updatedTimestamp": 1796023178040,
+  "_updatedAt": "2026-11-30T08:10:54.544Z",
+  "_updatedTimestamp": 1796026254544,
   "_resetTimestamp": 1796022991089
 }
