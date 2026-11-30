@@ -229,16 +229,87 @@
       "checklist": []
     },
     {
-      "title": "Hwhw",
+      "title": "Aagard’s Calculation",
+      "domain": "CHESS",
       "startTime": "08:00 AM",
-      "durationMin": 45,
+      "durationMin": 90,
+      "color": "#8b5cf6",
+      "badge": "Chess",
       "completed": false,
-      "color": "#0082ff",
-      "badge": "Architecture & Design",
-      "domain": "ARCHITECTURE_DESIGN",
+      "date": "2026-11-23",
       "checklist": [],
-      "id": "promoted-global-1795816036311-0",
-      "updatedAt": "2026-11-24T21:57:06.702Z"
+      "notes": "Weekly Routine",
+      "id": "task-1795843946913-a9xqq",
+      "updatedAt": "2026-11-28T05:32:26.913Z"
+    },
+    {
+      "title": "Aagard’s Calculation",
+      "domain": "CHESS",
+      "startTime": "08:00 AM",
+      "durationMin": 90,
+      "color": "#8b5cf6",
+      "badge": "Chess",
+      "completed": false,
+      "date": "2026-11-24",
+      "checklist": [],
+      "notes": "Weekly Routine",
+      "id": "task-1795843946913-0fejr",
+      "updatedAt": "2026-11-28T05:32:26.913Z"
+    },
+    {
+      "title": "Aagard’s Calculation",
+      "domain": "CHESS",
+      "startTime": "08:00 AM",
+      "durationMin": 90,
+      "color": "#8b5cf6",
+      "badge": "Chess",
+      "completed": false,
+      "date": "2026-11-26",
+      "checklist": [],
+      "notes": "Weekly Routine",
+      "id": "task-1795843946913-t35k0",
+      "updatedAt": "2026-11-28T05:32:26.913Z"
+    },
+    {
+      "title": "Aagard’s Calculation",
+      "domain": "CHESS",
+      "startTime": "08:00 AM",
+      "durationMin": 90,
+      "color": "#8b5cf6",
+      "badge": "Chess",
+      "completed": false,
+      "date": "2026-11-27",
+      "checklist": [],
+      "notes": "Weekly Routine",
+      "id": "task-1795843946913-9te3s",
+      "updatedAt": "2026-11-28T05:32:26.913Z"
+    },
+    {
+      "title": "Aagard’s Calculation",
+      "domain": "CHESS",
+      "startTime": "08:00 AM",
+      "durationMin": 90,
+      "color": "#8b5cf6",
+      "badge": "Chess",
+      "completed": false,
+      "date": "2026-11-28",
+      "checklist": [],
+      "notes": "Weekly Routine",
+      "id": "task-1795843946913-4kfzc",
+      "updatedAt": "2026-11-28T05:32:26.913Z"
+    },
+    {
+      "title": "Aagard’s Calculation",
+      "domain": "CHESS",
+      "startTime": "08:00 AM",
+      "durationMin": 90,
+      "color": "#8b5cf6",
+      "badge": "Chess",
+      "completed": false,
+      "checklist": [],
+      "notes": "Weekly Routine",
+      "id": "promoted-global-1796022968962-0",
+      "updatedAt": "2026-11-28T05:32:26.913Z"
     }
   ],
   "workouts": [],
@@ -271,7 +342,7 @@
       "id": "chess",
       "title": "Chess",
       "color": "#8b5cf6",
-      "weeklyTargetHours": 5,
+      "weeklyTargetHours": 10,
       "currentWeeklyHours": 0,
       "baseWeeklyHours": 0,
       "baseMonthlyHours": 0,
@@ -343,7 +414,7 @@
       "inProgressItems": [],
       "achievedItems": [],
       "upcomingItems": [],
-      "stickyNoteColor": "charcoal",
+      "stickyNoteColor": "cyan",
       "dailyPlans": [],
       "triple8Type": "career"
     },
@@ -409,17 +480,18 @@
     }
   },
   "categoryOrder": [
-    "art",
-    "chess",
     "exercise",
-    "trading",
-    "music",
+    "art",
     "architecture",
+    "trading",
+    "chess",
+    "music",
     "devotion",
     "buffer"
   ],
   "deletedTaskIds": [
-    "task-1795637034635-go6l0"
+    "task-1795637034635-go6l0",
+    "task-1795843794216-xpg1b"
   ],
   "dailyStickyNotes": [],
   "dailyStickyColor": "canary",
@@ -449,7 +521,7 @@
       "updatedAt": "2026-11-23T20:03:04.778Z"
     }
   ],
-  "_updatedAt": "2026-11-27T21:47:20.508Z",
-  "_updatedTimestamp": 1795816040508,
+  "_updatedAt": "2026-11-30T07:16:17.756Z",
+  "_updatedTimestamp": 1796022977756,
   "_resetTimestamp": 1795816011180
 }
