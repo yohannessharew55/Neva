@@ -130,6 +130,20 @@
       "dayOfWeek": 1,
       "id": "task-1796023021847-chhia",
       "updatedAt": "2026-11-30T07:17:01.847Z"
+    },
+    {
+      "title": "15+10 game and analysis",
+      "startTime": "08:45 AM",
+      "durationMin": 45,
+      "completed": false,
+      "color": "#8b5cf6",
+      "badge": "Chess",
+      "domain": "CHESS",
+      "checklist": [],
+      "date": "2026-11-30",
+      "dayOfWeek": 1,
+      "id": "task-1796023042147-bpb2o",
+      "updatedAt": "2026-11-30T07:17:22.147Z"
     }
   ],
   "workouts": [],
@@ -313,7 +327,7 @@
   "dailyStickyNotes": [],
   "dailyStickyColor": "canary",
   "iosNotes": [],
-  "_updatedAt": "2026-11-30T07:17:02.843Z",
-  "_updatedTimestamp": 1796023022843,
+  "_updatedAt": "2026-11-30T07:17:23.042Z",
+  "_updatedTimestamp": 1796023043042,
   "_resetTimestamp": 1796022991089
 }
