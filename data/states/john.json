@@ -118,6 +118,20 @@
   ],
   "tasks": [
     {
+      "title": "Prayer and bible reading",
+      "startTime": "07:00 AM",
+      "durationMin": 60,
+      "completed": false,
+      "color": "#a855f7",
+      "badge": "Devotion & Prayer",
+      "domain": "DEVOTION_PRAYER",
+      "checklist": [],
+      "date": "2026-11-30",
+      "dayOfWeek": 1,
+      "id": "task-1796023095265-vxxvi",
+      "updatedAt": "2026-11-30T07:18:15.265Z"
+    },
+    {
       "title": "Aagard’s calculation",
       "startTime": "08:00 AM",
       "durationMin": 45,
@@ -341,7 +355,7 @@
   "dailyStickyNotes": [],
   "dailyStickyColor": "canary",
   "iosNotes": [],
-  "_updatedAt": "2026-11-30T07:17:51.053Z",
-  "_updatedTimestamp": 1796023071053,
+  "_updatedAt": "2026-11-30T07:18:16.211Z",
+  "_updatedTimestamp": 1796023096211,
   "_resetTimestamp": 1796022991089
 }
