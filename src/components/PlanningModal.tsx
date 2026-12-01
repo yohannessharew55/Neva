@@ -1,17 +1,16 @@
-import React, { useState } from 'react';
-import { 
-  X, Calendar, CalendarDays, CalendarRange, 
-  Sparkles, Plus, Check, CheckCircle2, RotateCcw, 
-  Sliders, Clock
-} from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Plus, Clock, Calendar, ArrowRight } from 'lucide-react';
 import { useLivotion } from '../context/LivotionContext';
 import { DomainType } from '../types';
-import { 
-  checkScheduleConflict, 
-  ScheduleConflictResult, 
-  getAvailableFreeSlots 
+import {
+  checkScheduleConflict,
+  ScheduleConflictResult,
+  getAvailableFreeSlots,
 } from '../utils/scheduleConflictDetector';
 import { ScheduleConflictNotificationModal } from './ScheduleConflictNotificationModal';
+import { DurationPicker } from './DurationPicker';
+import { resolveCategoryIcon } from '../utils/categoryIcons';
+import { getLocalDateStr } from '../utils/dateUtils';
 import { soundEngine } from '../utils/audio';
 
 interface PlanningModalProps {
@@ -20,47 +19,61 @@ interface PlanningModalProps {
   defaultTab?: 'daily' | 'weekly' | 'monthly' | 'systematic';
 }
 
-export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose, defaultTab = 'daily' }) => {
-  const { 
-    addTask, 
-    categoryPlans, 
-    updateCategoryPlan, 
-    applySystematicPreset,
+export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose }) => {
+  const {
+    addTask,
+    categoryPlans,
     getDaySchedule,
-    timeFormat
+    setActiveTab,
+    timeFormat,
+    language,
   } = useLivotion();
 
-  const [activeTab, setActiveTab] = useState<'daily' | 'weekly' | 'monthly' | 'systematic'>(defaultTab);
+  const categories = Object.values(categoryPlans).filter((cat) => cat && cat.id);
+  const firstCatId = categories[0]?.id || 'exercise';
 
-  // Daily task form
-  const [taskCategory, setTaskCategory] = useState<string>('chess');
+  const [taskCategory, setTaskCategory] = useState<string>(firstCatId);
   const [taskTitle, setTaskTitle] = useState('');
-  const [taskTime, setTaskTime] = useState('02:00 PM');
+  const [taskDate, setTaskDate] = useState<string>(() => getLocalDateStr(new Date()));
+  const [taskTime, setTaskTime] = useState('08:00 AM');
   const [taskDuration, setTaskDuration] = useState(45);
 
-  // Category select for weekly/monthly
-  const [selectedPlanCategory, setSelectedPlanCategory] = useState<string>('chess');
-
-  // Schedule Overlap Conflict State
   const [scheduleConflict, setScheduleConflict] = useState<ScheduleConflictResult | null>(null);
   const [isConflictModalOpen, setIsConflictModalOpen] = useState(false);
 
+  // Ensure selected category always exists & pick next available free slot on open
+  useEffect(() => {
+    if (!isOpen) return;
+    const todayStr = getLocalDateStr(new Date());
+    setTaskDate(todayStr);
+    if (!categoryPlans[taskCategory] && categories[0]?.id) {
+      setTaskCategory(categories[0].id);
+    }
+    const slots = getAvailableFreeSlots({
+      existingTasks: getDaySchedule(new Date()).tasks,
+      dateStr: todayStr,
+      proposedDurationMin: Number(taskDuration) || 45,
+      timeFormat,
+      isAlreadyScopedToDay: true,
+    });
+    if (slots.length > 0) {
+      setTaskTime(slots[0].startTime);
+    }
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
-  const today = new Date();
-  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-  const daySchedule = getDaySchedule(today);
-  const dayTasks = daySchedule.tasks;
+  const [y, m, d] = taskDate.split('-').map(Number);
+  const selectedDateObj = new Date(y, (m || 1) - 1, d || 1);
+  const dayTasks = getDaySchedule(selectedDateObj).tasks;
 
   const availableFreeSlots = getAvailableFreeSlots({
     existingTasks: dayTasks,
-    dateStr: todayStr,
+    dateStr: taskDate,
     proposedDurationMin: Number(taskDuration) || 30,
     timeFormat,
     isAlreadyScopedToDay: true,
   });
-
-  const currentPlan = categoryPlans[selectedPlanCategory] || Object.values(categoryPlans).filter(Boolean)[0] || { id: 'buffer', title: 'Focus', color: '#0082ff', inProgressItems: [], completedItems: [] };
 
   const getDomainType = (catId: string): DomainType => {
     switch (catId) {
@@ -75,9 +88,11 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose, d
     }
   };
 
-  const handleCreateDaily = (e: React.FormEvent) => {
+  const handleAddToPlan = (e: React.FormEvent) => {
     e.preventDefault();
     if (!taskTitle.trim()) return;
+
+    const selectedCat = categoryPlans[taskCategory] || categories[0];
 
     const conflict = checkScheduleConflict({
       proposedTask: {
@@ -86,9 +101,9 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose, d
         durationMin: Number(taskDuration),
         categoryId: taskCategory,
         domain: getDomainType(taskCategory),
-        badge: categoryPlans[taskCategory]?.title?.split(' ')[0] || 'Focus',
+        badge: selectedCat?.title?.split(' ')[0] || 'Focus',
       },
-      dateStr: todayStr,
+      dateStr: taskDate,
       existingTasks: dayTasks,
       isAlreadyScopedToDay: true,
       categoryPlans,
@@ -99,7 +114,7 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose, d
       setScheduleConflict(conflict);
       setIsConflictModalOpen(true);
       try { soundEngine.playTouchSound(); } catch {}
-      return; // Stoppage: Do not allow saving overlapping schedule block!
+      return;
     }
 
     addTask({
@@ -108,13 +123,13 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose, d
       startTime: taskTime.trim() || 'Flexible',
       durationMin: Number(taskDuration),
       completed: false,
-      date: todayStr,
-      color: categoryPlans[taskCategory]?.color || '#0082ff',
-      badge: categoryPlans[taskCategory]?.title?.split(' ')[0] || 'Focus',
+      date: taskDate,
+      color: selectedCat?.color || '#0082ff',
+      badge: selectedCat?.title?.split(' ')[0] || 'Focus',
       checklist: [
         { id: `c-${Date.now()}-1`, text: 'Initial set up', done: false },
-        { id: `c-${Date.now()}-2`, text: 'Execute deliberate focus', done: false }
-      ]
+        { id: `c-${Date.now()}-2`, text: 'Execute deliberate focus', done: false },
+      ],
     });
 
     setTaskTitle('');
@@ -123,347 +138,186 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose, d
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
-      <div className="bg-white dark:bg-[#121927] border border-slate-200/80 dark:border-slate-800 w-full max-w-xl rounded-3xl p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div
+      className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 animate-fadeIn"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white dark:bg-[#181e29] border border-slate-200/80 dark:border-slate-700/80 w-full max-w-lg rounded-3xl p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-          <div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-              Plan Routine & Milestones
-            </h3>
-            <p className="text-xs text-slate-500">Plan manually or apply systematic proven templates.</p>
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-[#0082ff]/10 text-[#0082ff] flex items-center justify-center">
+              <Calendar size={16} />
+            </div>
+            <div>
+              <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">
+                {language === 'am' ? 'አዲስ የእቅድ ብሎክ ጨምር' : 'Quick Plan Block'}
+              </h3>
+            </div>
           </div>
-          <button onClick={onClose} className="p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
-            <X size={18} />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                setActiveTab('planner');
+              }}
+              className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-[#0082ff] hover:bg-blue-50 dark:hover:bg-blue-900/30 flex items-center gap-1 transition cursor-pointer"
+            >
+              <span>{language === 'am' ? 'ሙሉ እቅድ' : 'Full Plan'}</span>
+              <ArrowRight size={12} />
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 cursor-pointer"
+            >
+              <X size={18} />
+            </button>
+          </div>
         </div>
 
-        {/* Tab Switcher */}
-        <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl text-xs font-bold">
-          <button
-            onClick={() => setActiveTab('daily')}
-            className={`flex-1 py-1.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 ${
-              activeTab === 'daily'
-                ? 'bg-white text-[#0082ff] shadow-xs dark:bg-slate-900 dark:text-[#0082ff]'
-                : 'text-slate-600 dark:text-slate-400'
-            }`}
-          >
-            <Calendar size={13} />
-            <span>Daily</span>
-          </button>
+        {/* Single-Function Simplified Plan Form */}
+        <form onSubmit={handleAddToPlan} className="space-y-4">
+          {/* 1. Select Category */}
+          <div>
+            <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2">
+              {language === 'am' ? '1. ዋና ዘርፍ ምረጥ' : '1. Category'}
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              {categories.map((cat) => {
+                const Icon = resolveCategoryIcon(cat.id, cat.icon);
+                const isSelected = taskCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      setTaskCategory(cat.id);
+                      try { soundEngine.playTouchSound(); } catch {}
+                    }}
+                    className={`p-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
+                      isSelected
+                        ? 'text-white shadow-sm'
+                        : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    }`}
+                    style={{
+                      backgroundColor: isSelected ? cat.color : undefined,
+                      borderColor: isSelected ? cat.color : undefined,
+                    }}
+                  >
+                    <Icon size={14} className="shrink-0" />
+                    <span className="truncate">{cat.title}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-          <button
-            onClick={() => setActiveTab('weekly')}
-            className={`flex-1 py-1.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 ${
-              activeTab === 'weekly'
-                ? 'bg-white text-[#0082ff] shadow-xs dark:bg-slate-900 dark:text-[#0082ff]'
-                : 'text-slate-600 dark:text-slate-400'
-            }`}
-          >
-            <CalendarDays size={13} />
-            <span>Weekly</span>
-          </button>
+          {/* 2. Title */}
+          <div>
+            <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5">
+              {language === 'am' ? '2. የእቅድ ርዕስ' : '2. Plan Title'}
+            </label>
+            <input
+              type="text"
+              required
+              autoFocus
+              value={taskTitle}
+              onChange={(e) => setTaskTitle(e.target.value)}
+              placeholder={language === 'am' ? 'ለምሳሌ፡ የጧት ስፖርት ወይም ቼዝ...' : 'e.g., Deep Focus Session or Workout'}
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-[#0082ff]"
+            />
+          </div>
 
-          <button
-            onClick={() => setActiveTab('monthly')}
-            className={`flex-1 py-1.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 ${
-              activeTab === 'monthly'
-                ? 'bg-white text-[#0082ff] shadow-xs dark:bg-slate-900 dark:text-[#0082ff]'
-                : 'text-slate-600 dark:text-slate-400'
-            }`}
-          >
-            <CalendarRange size={13} />
-            <span>Monthly</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('systematic')}
-            className={`flex-1 py-1.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 ${
-              activeTab === 'systematic'
-                ? 'bg-white text-purple-600 shadow-xs dark:bg-slate-900 dark:text-purple-400'
-                : 'text-slate-600 dark:text-slate-400'
-            }`}
-          >
-            <Sparkles size={13} />
-            <span>Templates</span>
-          </button>
-        </div>
-
-        {/* 1. Daily Manual Planning */}
-        {activeTab === 'daily' && (
-          <form onSubmit={handleCreateDaily} className="space-y-3.5 text-xs">
+          {/* 3. Date, Start Time & Duration */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
-              <label className="font-semibold text-slate-500 block mb-1">Select Main Category</label>
-              <select
-                value={taskCategory}
-                onChange={(e) => setTaskCategory(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs font-semibold outline-none"
-              >
-                {Object.values(categoryPlans).map((c) => (
-                  <option key={c.id} value={c.id}>{c.title}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="font-semibold text-slate-500 block mb-1">Task / Block Title</label>
-              <input
-                type="text"
-                required
-                value={taskTitle}
-                onChange={(e) => setTaskTitle(e.target.value)}
-                placeholder="e.g. Tactical endgame calculation session"
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs outline-none focus:border-[#0082ff]"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="font-semibold text-slate-500 block mb-1">Scheduled Start</label>
-                <input
-                  type="text"
-                  value={taskTime}
-                  onChange={(e) => setTaskTime(e.target.value)}
-                  placeholder="02:00 PM"
-                  className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="font-semibold text-slate-500 block mb-1">Allocated Minutes</label>
-                <input
-                  type="number"
-                  value={taskDuration}
-                  onChange={(e) => setTaskDuration(Number(e.target.value))}
-                  min={5}
-                  max={240}
-                  className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-mono"
-                />
-              </div>
-            </div>
-
-            {/* Quick Available Free Time Slots Bar */}
-            {availableFreeSlots.length > 0 && (
-              <div className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-800/40 space-y-1.5">
-                <div className="flex items-center justify-between text-[10px] text-emerald-700 dark:text-emerald-400 font-bold uppercase tracking-wider">
-                  <span className="flex items-center gap-1">
-                    <Clock size={11} /> Open Free Slots Today
-                  </span>
-                  <span className="text-[9px] text-slate-400 lowercase">tap to select</span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {availableFreeSlots.slice(0, 4).map((slot, sIdx) => (
-                    <button
-                      key={`slot-${sIdx}`}
-                      type="button"
-                      onClick={() => {
-                        setTaskTime(slot.start);
-                        try { soundEngine.playTouchSound(); } catch {}
-                      }}
-                      className={`px-2 py-1 rounded-lg text-[10px] font-mono font-bold border transition cursor-pointer flex items-center gap-1 ${
-                        taskTime === slot.start
-                          ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
-                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-emerald-200 dark:border-emerald-800/60 hover:border-emerald-400'
-                      }`}
-                    >
-                      <span>{slot.start}</span>
-                      <span className="text-[9px] opacity-80">({Math.round(slot.durationMinutes / 60 * 10) / 10}h)</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="pt-2 flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-xl font-semibold"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-2 bg-[#0082ff] hover:bg-[#0070df] text-white rounded-xl font-bold"
-              >
-                Schedule Daily Block
-              </button>
-            </div>
-          </form>
-        )}
-
-        {/* 2. Weekly Manual Planning */}
-        {activeTab === 'weekly' && (
-          <div className="space-y-4 text-xs">
-            <div>
-              <label className="font-semibold text-slate-500 block mb-1">Category to Configure</label>
-              <select
-                value={selectedPlanCategory}
-                onChange={(e) => setSelectedPlanCategory(e.target.value)}
-                className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl font-bold"
-              >
-                {Object.values(categoryPlans).map((c) => (
-                  <option key={c.id} value={c.id}>{c.title}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="font-semibold text-slate-500 block mb-1">
-                Weekly Target Hours ({currentPlan.title})
+              <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
+                {language === 'am' ? 'ቀን' : 'Date'}
               </label>
               <input
-                type="number"
-                step="0.5"
-                value={currentPlan.weeklyTargetHours}
-                onChange={(e) => updateCategoryPlan(selectedPlanCategory, { weeklyTargetHours: Number(e.target.value) })}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl font-mono text-sm"
+                type="date"
+                value={taskDate}
+                onChange={(e) => setTaskDate(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-[#0082ff]"
               />
             </div>
 
-            <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl space-y-2 border border-slate-200/80 dark:border-slate-700">
-              <span className="font-bold text-slate-700 dark:text-slate-200 block">Weekly Routine Days</span>
-              <p className="text-slate-500 text-[11px]">
-                {currentPlan.weeklyScheduleSummary.join(' • ')}
-              </p>
+            <div>
+              <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
+                {language === 'am' ? 'መጀመሪያ ሰዓት' : 'Start Time'}
+              </label>
+              <input
+                type="text"
+                value={taskTime}
+                onChange={(e) => setTaskTime(e.target.value)}
+                placeholder="08:00 AM"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-[#0082ff]"
+              />
             </div>
 
-            <div className="flex justify-end pt-2">
-              <button
-                onClick={onClose}
-                className="px-5 py-2 bg-[#0082ff] text-white rounded-xl font-bold"
-              >
-                Save Weekly Target
-              </button>
+            <div>
+              <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
+                {language === 'am' ? 'ቆይታ' : 'Duration'}
+              </label>
+              <DurationPicker
+                value={taskDuration}
+                onChange={setTaskDuration}
+                size="md"
+                className="w-full justify-between"
+              />
             </div>
           </div>
-        )}
 
-        {/* 3. Monthly Manual Planning */}
-        {activeTab === 'monthly' && (
-          <div className="space-y-3.5 text-xs">
-            <div>
-              <label className="font-semibold text-slate-500 block mb-1">Category to Configure</label>
-              <select
-                value={selectedPlanCategory}
-                onChange={(e) => setSelectedPlanCategory(e.target.value)}
-                className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl font-bold"
-              >
-                {Object.values(categoryPlans).map((c) => (
-                  <option key={c.id} value={c.id}>{c.title}</option>
+          {/* Available Free Slots Helper */}
+          {availableFreeSlots.length > 0 && (
+            <div className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-800/40">
+              <div className="flex items-center gap-1.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider mb-1.5">
+                <Clock size={11} />
+                <span>{language === 'am' ? 'ክፍት ሰዓታት' : 'Free Slots'}</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {availableFreeSlots.slice(0, 4).map((slot, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setTaskTime(slot.startTime)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold transition cursor-pointer ${
+                      taskTime === slot.startTime
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/60 hover:bg-emerald-100/60'
+                    }`}
+                  >
+                    {slot.startTime}
+                  </button>
                 ))}
-              </select>
+              </div>
             </div>
+          )}
 
-            <div>
-              <label className="font-semibold text-slate-500 block mb-1">Monthly Deliverable Goal</label>
-              <input
-                type="text"
-                value={currentPlan.monthlyGoalTitle}
-                onChange={(e) => updateCategoryPlan(selectedPlanCategory, { monthlyGoalTitle: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs"
-              />
-            </div>
-
-            <div>
-              <label className="font-semibold text-slate-500 block mb-1">Target Verification Metric</label>
-              <input
-                type="text"
-                value={currentPlan.monthlyTargetMetric}
-                onChange={(e) => updateCategoryPlan(selectedPlanCategory, { monthlyTargetMetric: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs"
-              />
-            </div>
-
-            <div>
-              <label className="font-semibold text-slate-500 block mb-1">Monthly Volume Target (Hours)</label>
-              <input
-                type="number"
-                value={currentPlan.monthlyTargetHours}
-                onChange={(e) => updateCategoryPlan(selectedPlanCategory, { monthlyTargetHours: Number(e.target.value) })}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl font-mono"
-              />
-            </div>
-
-            <div className="flex justify-end pt-2">
-              <button
-                onClick={onClose}
-                className="px-5 py-2 bg-[#0082ff] text-white rounded-xl font-bold"
-              >
-                Save Monthly Plan
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* 4. Systematic Templates */}
-        {activeTab === 'systematic' && (
-          <div className="space-y-3 text-xs">
-            <p className="text-slate-500">
-              Apply a proven system template across all categories in 1-click:
-            </p>
-
-            <div 
-              onClick={() => {
-                applySystematicPreset('balanced');
-                alert('Applied Balanced Mastery preset!');
-                onClose();
-              }}
-              className="p-4 rounded-2xl border border-slate-200 hover:border-[#0082ff] dark:border-slate-700 hover:bg-blue-50/50 dark:hover:bg-slate-800 cursor-pointer transition space-y-1"
-            >
-              <h4 className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
-                <span>⚡ Balanced Mastery Protocol</span>
-                <span className="text-[#0082ff] text-[11px]">Apply</span>
-              </h4>
-              <p className="text-slate-500 text-[11px]">
-                Evenly distributes 5–6h weekly across Chess, Music, Exercise, Art, and Deep Work.
-              </p>
-            </div>
-
-            <div 
-              onClick={() => {
-                applySystematicPreset('focus');
-                alert('Applied Intensive Focus preset (+25% volume)!');
-                onClose();
-              }}
-              className="p-4 rounded-2xl border border-slate-200 hover:border-purple-500 dark:border-slate-700 hover:bg-purple-50/50 dark:hover:bg-slate-800 cursor-pointer transition space-y-1"
-            >
-              <h4 className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
-                <span>🔥 High-Velocity Sprint (+25% Hours)</span>
-                <span className="text-purple-600 text-[11px]">Apply</span>
-              </h4>
-              <p className="text-slate-500 text-[11px]">
-                Elevates weekly hours budget and monthly deliverable goals for peak execution cycles.
-              </p>
-            </div>
-
-            <div 
-              onClick={() => {
-                applySystematicPreset('reset');
-                alert('Reset plans to standard baseline!');
-                onClose();
-              }}
-              className="p-4 rounded-2xl border border-slate-200 hover:border-slate-400 dark:border-slate-700 cursor-pointer transition space-y-1 text-slate-600"
-            >
-              <h4 className="font-bold flex items-center justify-between">
-                <span>Standard Baseline Template</span>
-                <span className="text-[11px]">Restore</span>
-              </h4>
-              <p className="text-slate-400 text-[11px]">
-                Restores standard Apex Horizon 11-domain distribution.
-              </p>
-            </div>
-          </div>
-        )}
+          {/* Submit */}
+          <button
+            type="submit"
+            className="w-full py-3 bg-[#0082ff] hover:bg-blue-600 text-white rounded-2xl text-xs font-bold shadow-sm transition cursor-pointer active:scale-98 flex items-center justify-center gap-2"
+          >
+            <Plus size={16} />
+            <span>{language === 'am' ? 'ወደ እቅድ ጨምር' : 'Add to Plan'}</span>
+          </button>
+        </form>
       </div>
 
-      {/* Schedule Conflict Modal */}
+      {/* Schedule Conflict Guard Modal */}
       <ScheduleConflictNotificationModal
-        conflict={scheduleConflict}
         isOpen={isConflictModalOpen}
         onClose={() => setIsConflictModalOpen(false)}
-        onApplySuggestedTime={(suggestedTime) => {
+        conflict={scheduleConflict}
+        onSelectSuggestedSlot={(suggestedTime) => {
           setTaskTime(suggestedTime);
+          setIsConflictModalOpen(false);
         }}
       />
     </div>
