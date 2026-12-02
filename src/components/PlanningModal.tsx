@@ -40,7 +40,8 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
   const [taskDate, setTaskDate] = useState<string>(() => getLocalDateStr(new Date()));
   const [taskTime, setTaskTime] = useState('08:00 AM');
   const [taskDuration, setTaskDuration] = useState(45);
-  const [cadence, setCadence] = useState<'daily' | 'weekly'>('daily');
+  const [cadence, setCadence] = useState<'daily' | 'weekly' | 'monthly'>('daily');
+  const [monthlyWeeks, setMonthlyWeeks] = useState<number>(4);
   const [selectedDays, setSelectedDays] = useState<number[]>(() => {
     const d = new Date();
     return [(d.getDay() + 6) % 7 + 1];
@@ -135,7 +136,7 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
         badge: categoryTitle,
       },
       dateStr: taskDate,
-      dayOfWeek: cadence === 'weekly' ? selectedDays[0] : undefined,
+      dayOfWeek: cadence !== 'daily' ? selectedDays[0] : undefined,
       existingTasks: dayTasks,
       isAlreadyScopedToDay: true,
       categoryPlans,
@@ -167,7 +168,7 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
         date: taskDate,
         dayOfWeek: selectedDow,
       });
-    } else {
+    } else if (cadence === 'weekly') {
       // Weekly cadence: add across selected days of the week & collaborate with Main Plan weeklyScheduleSummary
       const currentDow = (selectedDateObj.getDay() + 6) % 7 + 1;
       const monday = new Date(selectedDateObj);
@@ -190,6 +191,41 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
           dayOfWeek: dayNum,
         });
       });
+
+      try {
+        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const existingSummary = selectedCat?.weeklyScheduleSummary || [];
+        const newSlots = selectedDays.map((dn) => `${dayNames[dn - 1]} ${startTimeVal}: ${cleanTitle} (${durationVal}m)`);
+        const mergedSummary = Array.from(new Set([...existingSummary, ...newSlots]));
+        updateCategorySchedule(taskCategory, mergedSummary, selectedCat?.weeklyTargetHours || 5);
+      } catch {}
+    } else {
+      // Monthly cadence: repeat across selected days for N weeks (1..12)
+      const currentDow = (selectedDateObj.getDay() + 6) % 7 + 1;
+      const monday = new Date(selectedDateObj);
+      monday.setDate(selectedDateObj.getDate() - (currentDow - 1));
+      const weeks = Math.max(1, Math.min(monthlyWeeks, 12));
+
+      for (let w = 0; w < weeks; w++) {
+        selectedDays.forEach((dayNum) => {
+          const targetD = new Date(monday);
+          targetD.setDate(monday.getDate() + w * 7 + (dayNum - 1));
+          const tDateStr = getLocalDateStr(targetD);
+          addTask({
+            title: cleanTitle,
+            startTime: startTimeVal,
+            durationMin: durationVal,
+            completed: false,
+            color: categoryColor,
+            badge: categoryTitle,
+            domain,
+            checklist: defaultChecklist,
+            date: tDateStr,
+            dayOfWeek: dayNum,
+            notes: `Monthly Block (Week ${w + 1})`,
+          });
+        });
+      }
 
       try {
         const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -325,7 +361,7 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
                       : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
-                  {language === 'am' ? 'ነጠላ ቀን' : 'Single Day'}
+                  {language === 'am' ? 'ዕለታዊ' : 'Daily'}
                 </button>
                 <button
                   type="button"
@@ -336,30 +372,64 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
                       : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
-                  {language === 'am' ? 'ሳምንታዊ' : 'Repeat Weekly'}
+                  {language === 'am' ? 'ሳምንታዊ' : 'Weekly'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCadence('monthly')}
+                  className={`px-3 py-1 rounded-lg transition cursor-pointer ${
+                    cadence === 'monthly'
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {language === 'am' ? 'ወርሃዊ' : 'Monthly'}
                 </button>
               </div>
             </div>
 
-            {cadence === 'weekly' && (
-              <div className="flex flex-wrap gap-1.5">
-                {DAY_CHIPS.map((dc) => {
-                  const active = selectedDays.includes(dc.dow);
-                  return (
-                    <button
-                      key={dc.dow}
-                      type="button"
-                      onClick={() => toggleDay(dc.dow)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer border ${
-                        active
-                          ? 'bg-[#0082ff] text-white border-[#0082ff] shadow-xs'
-                          : 'bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                      }`}
-                    >
-                      {dc.label}
-                    </button>
-                  );
-                })}
+            {cadence !== 'daily' && (
+              <div className="space-y-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {DAY_CHIPS.map((dc) => {
+                    const active = selectedDays.includes(dc.dow);
+                    return (
+                      <button
+                        key={dc.dow}
+                        type="button"
+                        onClick={() => toggleDay(dc.dow)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer border ${
+                          active
+                            ? 'bg-[#0082ff] text-white border-[#0082ff] shadow-xs'
+                            : 'bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                        }`}
+                      >
+                        {dc.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                {cadence === 'monthly' && (
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                      {language === 'am' ? 'ለስንት ሳምንታት:' : 'Repeat for:'}
+                    </span>
+                    {[2, 4, 8, 12].map((wk) => (
+                      <button
+                        key={wk}
+                        type="button"
+                        onClick={() => setMonthlyWeeks(wk)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer border ${
+                          monthlyWeeks === wk
+                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                            : 'bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                        }`}
+                      >
+                        {wk} {language === 'am' ? 'ሳምንት' : 'wks'}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
