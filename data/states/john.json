@@ -307,6 +307,21 @@
       ],
       "id": "task-1796194896091-capat",
       "updatedAt": "2026-12-02T07:01:36.091Z"
+    },
+    {
+      "title": "Daily design tasks",
+      "startTime": "11:00 AM",
+      "durationMin": 180,
+      "completed": true,
+      "color": "#0082ff",
+      "badge": "Architecture & Design",
+      "domain": "ARCHITECTURE_DESIGN",
+      "checklist": [],
+      "id": "inst-2026-12-02-promoted-global-1796051295709-5",
+      "updatedAt": "2026-12-02T19:03:33.769Z",
+      "originalId": "promoted-global-1796051295709-5",
+      "date": "2026-12-02",
+      "completedAt": "2026-12-02T19:03:33.769Z"
     }
   ],
   "workouts": [],
@@ -505,7 +520,7 @@
   "dailyStickyNotes": [],
   "dailyStickyColor": "canary",
   "iosNotes": [],
-  "_updatedAt": "2026-12-02T19:03:33.840Z",
-  "_updatedTimestamp": 1796238213840,
+  "_updatedAt": "2026-12-02T19:03:35.421Z",
+  "_updatedTimestamp": 1796238215421,
   "_resetTimestamp": 1796022991089
 }
