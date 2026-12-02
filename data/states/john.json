@@ -222,19 +222,6 @@
       "completedAt": "2026-11-30T15:08:32.724Z"
     },
     {
-      "title": "Overall exercise",
-      "startTime": "10:00 AM",
-      "durationMin": 30,
-      "completed": false,
-      "color": "#ef4444",
-      "badge": "Exercise & Fitness",
-      "domain": "PHYSICAL_FITNESS",
-      "checklist": [],
-      "id": "promoted-global-1796051295709-3",
-      "updatedAt": "2026-11-30T15:09:27.542Z",
-      "dayOfWeek": 1
-    },
-    {
       "title": "Prayer and bible reading",
       "startTime": "07:00 AM",
       "durationMin": 60,
@@ -518,7 +505,7 @@
   "dailyStickyNotes": [],
   "dailyStickyColor": "canary",
   "iosNotes": [],
-  "_updatedAt": "2026-12-02T19:03:28.648Z",
-  "_updatedTimestamp": 1796238208648,
+  "_updatedAt": "2026-12-02T19:03:33.840Z",
+  "_updatedTimestamp": 1796238213840,
   "_resetTimestamp": 1796022991089
 }
