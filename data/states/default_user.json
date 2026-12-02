@@ -254,16 +254,29 @@
       "updatedAt": "2026-12-02T12:23:18.967Z"
     },
     {
-      "title": "Hwhw",
-      "startTime": "08:00 AM",
-      "durationMin": 45,
+      "title": "H7",
+      "startTime": "08:45 AM",
+      "durationMin": 180,
       "completed": false,
-      "color": "#0082ff",
-      "badge": "Architecture & Design",
-      "domain": "ARCHITECTURE_DESIGN",
-      "checklist": [],
-      "id": "promoted-global-1796214224648-0",
-      "updatedAt": "2026-11-24T21:57:06.702Z"
+      "color": "#ef4444",
+      "badge": "Exercise & Fitness",
+      "domain": "PHYSICAL_FITNESS",
+      "checklist": [
+        {
+          "id": "chk-1796214884048-1",
+          "text": "Initial set up",
+          "done": false
+        },
+        {
+          "id": "chk-1796214884048-2",
+          "text": "Execute deliberate focus",
+          "done": false
+        }
+      ],
+      "date": "2026-12-02",
+      "dayOfWeek": 3,
+      "id": "task-1796214884049-ovm97",
+      "updatedAt": "2026-12-02T12:34:44.049Z"
     },
     {
       "title": "kl",
@@ -287,6 +300,107 @@
       ],
       "id": "promoted-global-1796214224648-8",
       "updatedAt": "2026-12-02T12:23:18.967Z"
+    },
+    {
+      "title": "Hwhw",
+      "startTime": "08:00 AM",
+      "durationMin": 45,
+      "completed": false,
+      "color": "#0082ff",
+      "badge": "Architecture & Design",
+      "domain": "ARCHITECTURE_DESIGN",
+      "checklist": [],
+      "id": "promoted-global-1796214224648-0",
+      "updatedAt": "2026-11-24T21:57:06.702Z"
+    },
+    {
+      "title": "H7",
+      "startTime": "08:45 AM",
+      "durationMin": 180,
+      "completed": false,
+      "color": "#ef4444",
+      "badge": "Exercise & Fitness",
+      "domain": "PHYSICAL_FITNESS",
+      "checklist": [
+        {
+          "id": "chk-1796214884048-1",
+          "text": "Initial set up",
+          "done": false
+        },
+        {
+          "id": "chk-1796214884048-2",
+          "text": "Execute deliberate focus",
+          "done": false
+        }
+      ],
+      "date": "2026-11-30",
+      "dayOfWeek": 1,
+      "id": "task-1796214884048-d4zyv",
+      "updatedAt": "2026-12-02T12:34:44.048Z"
+    },
+    {
+      "title": "H7",
+      "startTime": "08:45 AM",
+      "durationMin": 180,
+      "completed": false,
+      "color": "#ef4444",
+      "badge": "Exercise & Fitness",
+      "domain": "PHYSICAL_FITNESS",
+      "checklist": [
+        {
+          "id": "chk-1796214884048-1",
+          "text": "Initial set up",
+          "done": false
+        },
+        {
+          "id": "chk-1796214884048-2",
+          "text": "Execute deliberate focus",
+          "done": false
+        }
+      ],
+      "date": "2026-12-04",
+      "dayOfWeek": 5,
+      "id": "task-1796214884049-85laz",
+      "updatedAt": "2026-12-02T12:34:44.049Z"
+    },
+    {
+      "id": "stream-slot-exercise-1-0",
+      "title": "H7",
+      "startTime": "08:45 AM",
+      "durationMin": 180,
+      "completed": false,
+      "domain": "PHYSICAL_FITNESS",
+      "badge": "Exercise",
+      "color": "#ef4444",
+      "dayOfWeek": 1,
+      "soundProfile": "SOLFEGGIO_432",
+      "checklist": []
+    },
+    {
+      "id": "stream-slot-exercise-3-1",
+      "title": "H7",
+      "startTime": "08:45 AM",
+      "durationMin": 180,
+      "completed": false,
+      "domain": "PHYSICAL_FITNESS",
+      "badge": "Exercise",
+      "color": "#ef4444",
+      "dayOfWeek": 3,
+      "soundProfile": "SOLFEGGIO_432",
+      "checklist": []
+    },
+    {
+      "id": "stream-slot-exercise-5-2",
+      "title": "H7",
+      "startTime": "08:45 AM",
+      "durationMin": 180,
+      "completed": false,
+      "domain": "PHYSICAL_FITNESS",
+      "badge": "Exercise",
+      "color": "#ef4444",
+      "dayOfWeek": 5,
+      "soundProfile": "SOLFEGGIO_432",
+      "checklist": []
     }
   ],
   "workouts": [],
@@ -303,7 +417,11 @@
       "currentWeeklyHours": 0,
       "baseWeeklyHours": 0,
       "baseMonthlyHours": 0,
-      "weeklyScheduleSummary": [],
+      "weeklyScheduleSummary": [
+        "Mon 08:45 AM: H7 (180m)",
+        "Wed 08:45 AM: H7 (180m)",
+        "Fri 08:45 AM: H7 (180m)"
+      ],
       "monthlyGoalTitle": "",
       "monthlyTargetMetric": "",
       "monthlyProgress": 0,
@@ -470,6 +588,6 @@
   "dailyStickyNotes": [],
   "dailyStickyColor": "canary",
   "iosNotes": [],
-  "_updatedAt": "2026-12-02T12:23:47.186Z",
-  "_updatedTimestamp": 1796214227186
+  "_updatedAt": "2026-12-02T12:34:46.408Z",
+  "_updatedTimestamp": 1796214886408
 }
