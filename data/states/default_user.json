@@ -252,6 +252,41 @@
       "dayOfWeek": 3,
       "id": "task-1796214198967-ujbdg",
       "updatedAt": "2026-12-02T12:23:18.967Z"
+    },
+    {
+      "title": "Hwhw",
+      "startTime": "08:00 AM",
+      "durationMin": 45,
+      "completed": false,
+      "color": "#0082ff",
+      "badge": "Architecture & Design",
+      "domain": "ARCHITECTURE_DESIGN",
+      "checklist": [],
+      "id": "promoted-global-1796214224648-0",
+      "updatedAt": "2026-11-24T21:57:06.702Z"
+    },
+    {
+      "title": "kl",
+      "startTime": "07:00 AM",
+      "durationMin": 45,
+      "completed": false,
+      "color": "#0082ff",
+      "badge": "Architecture & Design",
+      "domain": "ARCHITECTURE_DESIGN",
+      "checklist": [
+        {
+          "id": "chk-1796214198967-1",
+          "text": "Initial set up",
+          "done": false
+        },
+        {
+          "id": "chk-1796214198967-2",
+          "text": "Execute deliberate focus",
+          "done": false
+        }
+      ],
+      "id": "promoted-global-1796214224648-8",
+      "updatedAt": "2026-12-02T12:23:18.967Z"
     }
   ],
   "workouts": [],
@@ -431,37 +466,10 @@
     "devotion",
     "buffer"
   ],
-  "deletedTaskIds": [
-    "task-1795637034635-go6l0"
-  ],
+  "deletedTaskIds": [],
   "dailyStickyNotes": [],
   "dailyStickyColor": "canary",
-  "iosNotes": [
-    {
-      "id": "note-1",
-      "title": "Neva Mastery OS • Core Directives",
-      "body": "1. Relentless daily execution beats erratic bursts.\n2. 90-minute Ultradian blocks for deep cognitive architecture.\n3. Keep the schedule clean, minimalist, and truthful.\n\n- [x] Morning devotional reading\n- [x] Strength training compound lift\n- [ ] Evening review & day closeout",
-      "folder": "Work",
-      "pinned": true,
-      "updatedAt": "2026-11-25T19:03:04.778Z"
-    },
-    {
-      "id": "note-2",
-      "title": "Guitar Solo Phrasing & Dorian Scale",
-      "body": "Focus on hitting the 6th degree on the resolution chord.\nUse subtle vibrato on whole-tone bends at 12th fret.\n\nKey practice chords:\n- Dm7 -> G7 -> Cmaj7\n- Target tempo: 110 BPM with clean articulation.",
-      "folder": "Ideas",
-      "pinned": false,
-      "updatedAt": "2026-11-24T20:03:04.778Z"
-    },
-    {
-      "id": "note-3",
-      "title": "Architecture & Site Supervision Checkpoints",
-      "body": "Foundation pour verification:\n- Check rebar spacing on grid B-4\n- Verify concrete slump test before pour\n- Confirm curing compound spray coverage",
-      "folder": "Work",
-      "pinned": false,
-      "updatedAt": "2026-11-23T20:03:04.778Z"
-    }
-  ],
-  "_updatedAt": "2026-12-02T12:23:20.863Z",
-  "_updatedTimestamp": 1796214200863
+  "iosNotes": [],
+  "_updatedAt": "2026-12-02T12:23:47.186Z",
+  "_updatedTimestamp": 1796214227186
 }
