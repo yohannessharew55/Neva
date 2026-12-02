@@ -1262,59 +1262,59 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
         {/* -----------------------------------------------------------------------
             TOP BAR: Horizon Switcher (Daily / Weekly / Monthly / Goals) + Subview + 3-Dots Filter Toggle
             ----------------------------------------------------------------------- */}
-        <div className="flex items-center justify-between gap-1.5 sm:gap-2 mb-3 relative z-30">
+        <div className="flex items-center justify-between gap-2 mb-4 relative z-30">
           
           {/* Main 4 Horizons Segmented Control: Daily / Weekly / Monthly / Goals */}
-          <div className="inline-flex p-1 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 shadow-xs backdrop-blur-md shrink-0">
+          <div className="inline-flex p-1 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] backdrop-blur-md shrink-0">
             <button
               onClick={() => handleSelectHorizon('daily')}
               title={language === 'am' ? 'ዕለታዊ እቅድ' : 'Daily Execution'}
-              className={`p-1.5 sm:px-3 sm:py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-2.5 py-1.5 sm:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                 plannerHorizon === 'daily'
-                  ? 'bg-[#0082ff] text-white shadow-xs scale-[1.02]'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              <Sun size={15} strokeWidth={2.4} className={plannerHorizon === 'daily' ? 'text-amber-200' : 'text-amber-500'} />
+              <Sun size={14} strokeWidth={2.2} className={plannerHorizon === 'daily' ? 'text-amber-500' : 'opacity-70'} />
               <span className="hidden sm:inline">{language === 'am' ? 'ዕለታዊ' : 'Daily'}</span>
             </button>
 
             <button
               onClick={() => handleSelectHorizon('weekly')}
               title={language === 'am' ? 'ሳምንታዊ ዒላማዎች' : 'Weekly Targets'}
-              className={`p-1.5 sm:px-3 sm:py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-2.5 py-1.5 sm:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                 plannerHorizon === 'weekly'
-                  ? 'bg-[#0082ff] text-white shadow-xs scale-[1.02]'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              <CalendarDays size={15} strokeWidth={2.4} className={plannerHorizon === 'weekly' ? 'text-blue-100' : 'text-blue-500'} />
+              <CalendarDays size={14} strokeWidth={2.2} className={plannerHorizon === 'weekly' ? 'text-[#0082ff]' : 'opacity-70'} />
               <span className="hidden sm:inline">{language === 'am' ? 'ሳምንታዊ' : 'Weekly'}</span>
             </button>
 
             <button
               onClick={() => handleSelectHorizon('monthly')}
               title={language === 'am' ? 'ወርሃዊ ግቦች' : 'Monthly Goals'}
-              className={`p-1.5 sm:px-3 sm:py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-2.5 py-1.5 sm:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                 plannerHorizon === 'monthly'
-                  ? 'bg-[#0082ff] text-white shadow-xs scale-[1.02]'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              <Moon size={15} strokeWidth={2.4} className={plannerHorizon === 'monthly' ? 'text-indigo-200' : 'text-indigo-400'} />
+              <Moon size={14} strokeWidth={2.2} className={plannerHorizon === 'monthly' ? 'text-indigo-500' : 'opacity-70'} />
               <span className="hidden sm:inline">{language === 'am' ? 'ወርሃዊ' : 'Monthly'}</span>
             </button>
 
             <button
               onClick={() => handleSelectHorizon('goals')}
               title={language === 'am' ? 'ስልታዊ ግቦች' : 'Strategic Goals'}
-              className={`p-1.5 sm:px-3 sm:py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-2.5 py-1.5 sm:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                 plannerHorizon === 'goals'
-                  ? 'bg-[#0082ff] text-white shadow-xs scale-[1.02]'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              <Target size={15} strokeWidth={2.4} className={plannerHorizon === 'goals' ? 'text-rose-200' : 'text-rose-500'} />
+              <Target size={14} strokeWidth={2.2} className={plannerHorizon === 'goals' ? 'text-rose-500' : 'opacity-70'} />
               <span className="hidden sm:inline">{language === 'am' ? 'ግቦች' : 'Goals'}</span>
             </button>
           </div>
@@ -1322,20 +1322,20 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
           {/* Right Controls: SubView Switcher + Active Stream Chip + 3-Vertical-Dots Toggle */}
           <div className="flex items-center gap-1.5 shrink-0">
             {plannerHorizon === 'daily' && (
-              <div className="inline-flex p-1 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
+              <div className="inline-flex p-1 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06]">
                 <button
                   onClick={() => {
                     setDailySubView('day');
                     try { soundEngine.playClick(); } catch {}
                   }}
                   title={language === 'am' ? 'የቀን አጀንዳ' : 'Day Agenda'}
-                  className={`p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                  className={`p-1.5 sm:px-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
                     dailySubView === 'day'
-                      ? 'bg-[#0082ff] text-white shadow-xs scale-[1.02]'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                   }`}
                 >
-                  <List size={15} strokeWidth={2.4} />
+                  <List size={14} strokeWidth={2.2} />
                   <span className="hidden md:inline">{language === 'am' ? 'አጀንዳ' : 'Day'}</span>
                 </button>
                 <button
@@ -1344,13 +1344,13 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
                     try { soundEngine.playClick(); } catch {}
                   }}
                   title={language === 'am' ? 'የ7 ቀን ሰሌዳ' : '7-Day Grid'}
-                  className={`p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                  className={`p-1.5 sm:px-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
                     dailySubView === 'week'
-                      ? 'bg-[#0082ff] text-white shadow-xs scale-[1.02]'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                   }`}
                 >
-                  <LayoutGrid size={15} strokeWidth={2.4} />
+                  <LayoutGrid size={14} strokeWidth={2.2} />
                   <span className="hidden md:inline">{language === 'am' ? 'ሰሌዳ' : 'Grid'}</span>
                 </button>
               </div>
@@ -1358,9 +1358,9 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
 
             {/* Active stream filter chip if collapsed */}
             {!isStreamFiltersExpanded && selectedStreamFilter !== 'all' && categoryPlans[selectedStreamFilter] && (
-              <div className="flex items-center gap-1.5 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shadow-2xs animate-fadeIn shrink-0">
+              <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-black/[0.04] dark:bg-white/[0.07] text-slate-700 dark:text-slate-200 animate-fadeIn shrink-0">
                 <span
-                  className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full shrink-0"
+                  className="w-2 h-2 rounded-full shrink-0"
                   style={{ backgroundColor: categoryPlans[selectedStreamFilter]?.color || '#0082ff' }}
                 />
                 <span className="max-w-[65px] sm:max-w-[110px] truncate">
@@ -1373,7 +1373,7 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
                     setSelectedStreamFilter('all');
                     try { soundEngine.playClick(); } catch {}
                   }}
-                  className="p-0.5 rounded-md hover:bg-blue-100 dark:hover:bg-blue-900 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  className="p-0.5 rounded-md hover:bg-black/10 dark:hover:bg-white/10 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
                   title="Clear filter"
                 >
                   <X size={11} strokeWidth={2.4} />
@@ -1394,18 +1394,16 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
                   ? (language === 'am' ? 'የክፍል ማጣሪያዎችን አሳንስ' : 'Collapse Category Filters')
                   : (language === 'am' ? 'የክፍል ማጣሪያዎችን ዘርጋ' : 'Expand Category Filters')
               }
-              className={`p-2 rounded-2xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center relative border shadow-xs active:scale-95 ${
+              className={`p-2 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center justify-center relative active:scale-95 ${
                 isStreamFiltersExpanded
-                  ? 'bg-[#0082ff] text-white border-blue-600 shadow-sm scale-[1.02]'
-                  : selectedStreamFilter !== 'all'
-                  ? 'bg-blue-50 dark:bg-blue-950/50 text-[#0082ff] border-blue-200 dark:border-blue-800'
-                  : 'bg-slate-100/90 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border-slate-200/80 dark:border-slate-700/80'
+                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs'
+                  : 'bg-black/[0.04] dark:bg-white/[0.06] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <MoreVertical size={16} strokeWidth={2.4} />
+              <MoreVertical size={15} strokeWidth={2.2} />
               {selectedStreamFilter !== 'all' && (
                 <span
-                  className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full ring-2 ring-white dark:ring-slate-900 animate-pulse"
+                  className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ring-2 ring-white dark:ring-slate-900"
                   style={{ backgroundColor: categoryPlans[selectedStreamFilter]?.color || '#0082ff' }}
                 />
               )}
@@ -1480,46 +1478,44 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
             
             {/* Dual Date Switcher Row */}
             <div className="flex items-center justify-between gap-2 relative z-10">
-              <div className="flex items-center gap-1.5 bg-black/5 dark:bg-white/5 p-1 rounded-2xl border border-black/5 dark:border-white/5 backdrop-blur-md">
+              <div className="flex items-center gap-1">
                 <button
                   onClick={handlePrevDay}
                   title="Previous Day"
-                  className={`p-1.5 rounded-xl cursor-pointer ${currentTheme.buttonBg} transition-transform active:scale-90`}
+                  className="p-1.5 rounded-xl cursor-pointer text-slate-500 dark:text-slate-400 hover:bg-black/[0.05] dark:hover:bg-white/[0.07] hover:text-slate-900 dark:hover:text-white transition-all active:scale-90"
                 >
-                  <ChevronLeft size={16} />
+                  <ChevronLeft size={17} strokeWidth={2.2} />
                 </button>
 
-                <div className="px-2 py-0.5 text-center">
-                  <div className={`text-xs sm:text-sm font-bold tracking-tight ${currentTheme.textPrimary} flex items-center gap-1.5`}>
-                    <span>{dualDateInfo.shortDual}</span>
+                <div className="px-1.5 py-0.5">
+                  <div className={`text-sm sm:text-base font-bold tracking-tight ${currentTheme.textPrimary}`}>
+                    {dualDateInfo.shortDual}
                   </div>
                 </div>
 
                 <button
                   onClick={handleNextDay}
                   title="Next Day"
-                  className={`p-1.5 rounded-xl cursor-pointer ${currentTheme.buttonBg} transition-transform active:scale-90`}
+                  className="p-1.5 rounded-xl cursor-pointer text-slate-500 dark:text-slate-400 hover:bg-black/[0.05] dark:hover:bg-white/[0.07] hover:text-slate-900 dark:hover:text-white transition-all active:scale-90"
                 >
-                  <ChevronRight size={16} />
+                  <ChevronRight size={17} strokeWidth={2.2} />
                 </button>
 
-                <button
-                  onClick={handleJumpToToday}
-                  className={`text-[10px] font-bold px-2 py-1 rounded-xl cursor-pointer ${
-                    selectedDate.toDateString() === new Date().toDateString()
-                      ? 'bg-[#0082ff] text-white shadow-xs'
-                      : currentTheme.buttonBg
-                  } transition-all active:scale-95 ml-0.5`}
-                >
-                  {language === 'am' ? 'ዛሬ' : 'Today'}
-                </button>
+                {selectedDate.toDateString() !== new Date().toDateString() && (
+                  <button
+                    onClick={handleJumpToToday}
+                    className="ml-1 text-[11px] font-semibold px-2.5 py-1 rounded-full cursor-pointer bg-black/[0.05] dark:bg-white/[0.08] text-slate-700 dark:text-slate-200 hover:bg-black/10 dark:hover:bg-white/15 transition-all active:scale-95"
+                  >
+                    {language === 'am' ? 'ዛሬ' : 'Today'}
+                  </button>
+                )}
               </div>
 
               {/* Quick + Add Block icon-only button on date row */}
               <button
                 onClick={() => handleOpenNewBlockModal()}
                 title={language === 'am' ? 'አዲስ ብሎክ ጨምር' : 'Add Block'}
-                className="w-8 h-8 rounded-xl bg-[#0082ff] hover:bg-[#0070df] text-white font-bold shadow-md flex items-center justify-center cursor-pointer transition-transform active:scale-90 shrink-0"
+                className="w-8 h-8 rounded-full bg-[#0082ff] hover:bg-[#0070df] text-white font-bold shadow-xs flex items-center justify-center cursor-pointer transition-transform active:scale-90 shrink-0"
               >
                 <Plus size={16} strokeWidth={2.5} />
               </button>
@@ -1534,39 +1530,38 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
                     setSelectedDate(day.date);
                     try { soundEngine.playPencil(); } catch {}
                   }}
-                  className={`flex flex-col items-center justify-center py-1.5 px-0.5 sm:py-2 sm:px-1 rounded-xl sm:rounded-2xl border transition-all duration-200 cursor-pointer ${
+                  className={`flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl transition-all duration-200 cursor-pointer ${
                     day.isSelected
-                      ? 'bg-[#0082ff] text-white border-blue-500 shadow-md scale-102 z-10'
+                      ? 'bg-[#0082ff] text-white shadow-sm'
                       : day.isToday
-                      ? 'bg-amber-400/20 dark:bg-amber-400/10 border-amber-400/40 text-amber-900 dark:text-amber-300'
-                      : `${currentTheme.cardBg} border-black/5 dark:border-white/5 ${currentTheme.textPrimary} hover:scale-101`
+                      ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30'
+                      : `hover:bg-black/[0.04] dark:hover:bg-white/[0.05] ${currentTheme.textPrimary}`
                   }`}
                 >
-                  <span className={`text-[8.5px] sm:text-[9.5px] font-semibold tracking-normal uppercase ${
-                    day.isSelected ? 'text-white' : currentTheme.textSecondary
+                  <span className={`text-[9.5px] font-semibold tracking-wide uppercase ${
+                    day.isSelected ? 'text-white/85' : 'text-slate-400 dark:text-slate-500'
                   }`}>
                     {language === 'am' ? day.dayNameAm : day.dayNameEn}
-                    {day.isSunday ? ' 🌿' : ''}
                   </span>
 
-                  <span className={`text-xs sm:text-[13px] font-bold my-0.5 ${
+                  <span className={`text-xs sm:text-sm font-bold my-0.5 ${
                     day.isSelected ? 'text-white' : currentTheme.textPrimary
                   }`}>
                     {day.dayNumber}
                   </span>
 
-                  <div className="h-1.5 sm:h-2 flex items-center justify-center gap-0.5">
+                  <div className="h-1.5 flex items-center justify-center gap-0.5">
                     {day.streamDots && day.streamDots.length > 0 ? (
                       day.streamDots.slice(0, 3).map((dotColor, dotIdx) => (
                         <span
                           key={dotIdx}
-                          className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full shadow-2xs"
-                          style={{ backgroundColor: day.isSelected ? '#ffffff' : dotColor }}
+                          className="w-1 h-1 rounded-full"
+                          style={{ backgroundColor: day.isSelected ? 'rgba(255,255,255,0.9)' : dotColor }}
                         />
                       ))
                     ) : day.taskCount > 0 ? (
-                      <span className={`w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full ${
-                        day.isSelected ? 'bg-white' : 'bg-[#0082ff]'
+                      <span className={`w-1 h-1 rounded-full ${
+                        day.isSelected ? 'bg-white/90' : 'bg-[#0082ff]'
                       }`} />
                     ) : null}
                   </div>
@@ -1574,56 +1569,53 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
               ))}
             </div>
 
-            {/* Daily Summary & View Mode Card */}
-            <div className={`p-3.5 sm:p-4 rounded-2xl ${currentTheme.cardBg} border border-black/5 dark:border-white/5 shadow-xs relative z-10 space-y-3`}>
-              <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <div className={`text-xs sm:text-sm font-extrabold ${currentTheme.textPrimary} flex items-center gap-1.5`}>
-                    <Clock size={15} className="text-[#0082ff]" />
-                    <span>
-                      <span className="text-[#0082ff]">{activeStats.totalHours}h</span>
-                    </span>
-                    <span className="opacity-35">•</span>
+            {/* Minimal Daily Summary & View Switcher */}
+            <div className="px-1 pt-1 pb-2 relative z-10 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-3 flex-wrap">
+                  <div className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                    <span className="font-bold text-slate-900 dark:text-white">{activeStats.totalHours}h</span>
+                    <span className="opacity-35">·</span>
                     <span>
                       {activeStats.doneCount}/{activeStats.allCount}{' '}
                       {language === 'am' ? 'ተጠናቋል' : 'done'}
                     </span>
                   </div>
 
-                  {/* Filter Pills */}
-                  <div className="flex items-center gap-1">
+                  {/* Minimal Filter Pills */}
+                  <div className="inline-flex items-center gap-1">
                     {(['all', 'remaining', 'done'] as const).map(mode => (
                       <button
                         key={mode}
                         onClick={() => setFilterMode(mode)}
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold cursor-pointer transition-all ${
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer transition-all ${
                           filterMode === mode
-                            ? 'bg-[#0082ff] text-white shadow-xs'
-                            : `${currentTheme.buttonBg} ${currentTheme.textSecondary}`
+                            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                         }`}
                       >
                         {mode === 'all' 
-                          ? `${language === 'am' ? 'ሁሉም' : 'All'} (${activeStats.allCount})` 
+                          ? `${language === 'am' ? 'ሁሉም' : 'All'} ${activeStats.allCount}` 
                           : mode === 'remaining' 
-                          ? `${language === 'am' ? 'የቀሩ' : 'Active'} (${activeStats.remainingCount})` 
-                          : `${language === 'am' ? 'የተጠናቀቁ' : 'Done'} (${activeStats.doneCount})`}
+                          ? `${language === 'am' ? 'የቀሩ' : 'Active'} ${activeStats.remainingCount}` 
+                          : `${language === 'am' ? 'የተጠናቀቁ' : 'Done'} ${activeStats.doneCount}`}
                       </button>
                     ))}
                   </div>
                 </div>
 
-                {/* Creative Timeline vs Streams View Switcher */}
-                <div className="inline-flex items-center p-1 rounded-xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 text-[11px] font-bold">
+                {/* Minimal Timeline vs Streams View Switcher */}
+                <div className="inline-flex items-center p-0.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-[11px] font-semibold">
                   <button
                     type="button"
                     onClick={() => setAgendaLayout('timeline')}
                     className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
                       agendaLayout === 'timeline'
-                        ? 'bg-white dark:bg-slate-800 text-[#0082ff] shadow-xs'
-                        : `${currentTheme.textSecondary} hover:opacity-80`
+                        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                     }`}
                   >
-                    <Clock size={12} />
+                    <Clock size={11} />
                     <span>{language === 'am' ? 'ሰዓት' : 'Timeline'}</span>
                   </button>
                   <button
@@ -1631,20 +1623,20 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
                     onClick={() => setAgendaLayout('streams')}
                     className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
                       agendaLayout === 'streams'
-                        ? 'bg-white dark:bg-slate-800 text-[#0082ff] shadow-xs'
-                        : `${currentTheme.textSecondary} hover:opacity-80`
+                        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                     }`}
                   >
-                    <LayoutGrid size={12} />
+                    <LayoutGrid size={11} />
                     <span>{language === 'am' ? 'ዘርፎች' : 'Streams'}</span>
                   </button>
                 </div>
               </div>
 
-              {/* Sleek Day Progress Bar */}
-              <div className="w-full h-1.5 rounded-full bg-black/8 dark:bg-white/10 overflow-hidden">
+              {/* Hairline Day Progress Bar */}
+              <div className="w-full h-1 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#0082ff] via-indigo-500 to-emerald-500 transition-all duration-500"
+                  className="h-full rounded-full bg-[#0082ff] transition-all duration-500"
                   style={{
                     width: `${activeStats.allCount > 0 ? Math.round((activeStats.doneCount / activeStats.allCount) * 100) : 0}%`
                   }}
@@ -1688,37 +1680,27 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
                   </div>
                 )}
 
-                {/* CREATIVE TIMELINE FLOW VIEW (Morning -> Afternoon -> Evening) */}
+                {/* MINIMAL TIMELINE FLOW VIEW (Morning -> Afternoon -> Evening) */}
                 {agendaLayout === 'timeline' ? (
                   timelineSections.length > 0 ? (
-                    <div className="space-y-5">
+                    <div className="space-y-6">
                       {timelineSections.map((section) => (
                         <div key={section.id} className="space-y-2.5">
-                          {/* Section Header */}
+                          {/* Minimal Section Header */}
                           <div className="flex items-center justify-between px-1">
                             <div className="flex items-center gap-2">
-                              <span className="text-base">{section.icon}</span>
-                              <span className={`text-xs sm:text-sm font-black tracking-tight ${currentTheme.textPrimary}`}>
+                              <span className="text-sm">{section.icon}</span>
+                              <span className="text-xs font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400">
                                 {section.label}
                               </span>
-                              <span className="text-[10px] font-mono text-slate-400 hidden sm:inline">
-                                {section.range}
-                              </span>
                             </div>
-                            <span
-                              className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border"
-                              style={{
-                                backgroundColor: `${section.accent}15`,
-                                color: section.accent,
-                                borderColor: `${section.accent}30`
-                              }}
-                            >
-                              {section.tasks.length} • {formatTaskDuration(section.totalMin)}
+                            <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                              {section.tasks.length} · {formatTaskDuration(section.totalMin)}
                             </span>
                           </div>
 
-                          {/* Glowing Vertical Timeline Rail */}
-                          <div className="relative pl-5 sm:pl-6 space-y-2.5 before:content-[''] before:absolute before:left-[9px] sm:before:left-[11px] before:top-2 before:bottom-2 before:w-[2px] before:rounded-full before:bg-gradient-to-b before:from-slate-300/80 before:via-slate-300/50 before:to-transparent dark:before:from-slate-700/80 dark:before:via-slate-700/40">
+                          {/* Clean Hairline Timeline Rail */}
+                          <div className="relative pl-4 sm:pl-5 space-y-2 before:content-[''] before:absolute before:left-[6px] sm:before:left-[7px] before:top-3 before:bottom-3 before:w-[1.5px] before:rounded-full before:bg-slate-200 dark:before:bg-slate-800">
                             {section.tasks.map((task) => {
                               const catInfo = resolveTaskCategory(task);
                               const CatIcon = catInfo.Icon;
@@ -1728,69 +1710,64 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
                               return (
                                 <div
                                   key={task.id}
-                                  className={`relative rounded-2xl border p-3 sm:p-3.5 transition-all backdrop-blur-md flex items-center justify-between gap-2.5 ${
+                                  className={`relative rounded-2xl border px-3.5 py-3 transition-all flex items-center justify-between gap-3 ${
                                     openTaskMenuId === task.id ? 'z-40' : 'z-10'
                                   } ${
                                     task.completed
-                                      ? 'opacity-70 bg-black/[0.03] dark:bg-white/[0.02] border-black/5 dark:border-white/5'
+                                      ? 'opacity-55 bg-black/[0.02] dark:bg-white/[0.02] border-transparent'
                                       : isActive
-                                      ? 'ring-2 shadow-lg bg-white/95 dark:bg-slate-900/90'
-                                      : 'bg-white/85 dark:bg-slate-900/70 border-black/8 dark:border-white/10 hover:shadow-md hover:scale-[1.005]'
+                                      ? 'ring-1 shadow-sm bg-white dark:bg-slate-900'
+                                      : 'bg-white/90 dark:bg-slate-900/60 border-black/[0.05] dark:border-white/[0.06] hover:border-black/10 dark:hover:border-white/15'
                                   }`}
-                                  style={isActive ? { borderColor: catInfo.color, boxShadow: `0 6px 24px -4px ${catInfo.color}30` } : undefined}
+                                  style={isActive ? { borderColor: catInfo.color } : undefined}
                                 >
                                   {/* Timeline Node Dot */}
                                   <span
-                                    className={`absolute -left-[20px] sm:-left-[23px] top-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2 border-white dark:border-slate-900 shadow-xs transition-transform ${
-                                      isActive ? 'scale-125 animate-pulse' : ''
+                                    className={`absolute -left-[13px] sm:-left-[16px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full ring-4 ring-white dark:ring-slate-950 transition-transform ${
+                                      isActive ? 'scale-125' : ''
                                     }`}
                                     style={{ backgroundColor: task.completed ? '#10b981' : catInfo.color }}
                                   />
 
-                                  {/* Left: Checkbox + Time & Title */}
-                                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                                  {/* Left: Circular Checkbox + Title & Clean Metadata */}
+                                  <div className="flex items-center gap-3 min-w-0 flex-1">
                                     <button
                                       type="button"
                                       onClick={() => toggleTaskCompletion(task.id)}
                                       disabled={isPastDay || isFutureDay}
-                                      className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+                                      className={`w-5 h-5 rounded-full border-[1.5px] flex items-center justify-center shrink-0 transition-all cursor-pointer ${
                                         task.completed
-                                          ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
+                                          ? 'bg-emerald-500 border-emerald-500 text-white'
                                           : 'border-slate-300 dark:border-slate-600 hover:border-[#0082ff]'
                                       }`}
                                     >
-                                      {task.completed && <Check size={12} strokeWidth={3} />}
+                                      {task.completed && <Check size={11} strokeWidth={3} />}
                                     </button>
 
                                     <div className="min-w-0 flex-1">
-                                      <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
-                                        <span className="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400">
-                                          {timeRange}
-                                        </span>
-                                        <span
-                                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9.5px] font-bold"
-                                          style={{
-                                            backgroundColor: `${catInfo.color}18`,
-                                            color: catInfo.color,
-                                          }}
-                                        >
-                                          <CatIcon size={10} />
-                                          <span>{getCategoryTitleTranslated(catInfo.id, catInfo.title)}</span>
-                                        </span>
-                                        <span className="text-[10px] font-mono font-bold text-slate-400">
-                                          {formatTaskDuration(task.durationMin)}
-                                        </span>
-                                      </div>
-
-                                      <h4 className={`text-xs sm:text-sm font-bold tracking-tight truncate ${
+                                      <h4 className={`text-[13px] sm:text-sm font-semibold tracking-tight truncate ${
                                         task.completed ? 'line-through text-slate-400 dark:text-slate-500' : currentTheme.textPrimary
                                       }`}>
                                         {task.title}
                                       </h4>
+
+                                      <div className="flex items-center gap-2 flex-wrap mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                        <span className="font-mono">{timeRange}</span>
+                                        <span className="opacity-40">·</span>
+                                        <span
+                                          className="inline-flex items-center gap-1 font-medium"
+                                          style={{ color: catInfo.color }}
+                                        >
+                                          <CatIcon size={10} />
+                                          <span>{getCategoryTitleTranslated(catInfo.id, catInfo.title)}</span>
+                                        </span>
+                                        <span className="opacity-40">·</span>
+                                        <span>{formatTaskDuration(task.durationMin)}</span>
+                                      </div>
                                     </div>
                                   </div>
 
-                                  {/* Right: Play + Edit + 3-Dots Menu */}
+                                  {/* Right: Minimal Play + 3-Dots Menu */}
                                   <div className="flex items-center gap-1 shrink-0">
                                     <button
                                       type="button"
@@ -1799,12 +1776,7 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
                                         startTimerForTask(task);
                                         try { soundEngine.playBlockTimerStartMusic(); } catch {}
                                       }}
-                                      className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer border hover:scale-105 active:scale-90"
-                                      style={{
-                                        backgroundColor: `${catInfo.color}18`,
-                                        color: catInfo.color,
-                                        borderColor: `${catInfo.color}35`
-                                      }}
+                                      className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all cursor-pointer bg-black/[0.04] dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 hover:bg-[#0082ff] hover:text-white active:scale-90"
                                       title={language === 'am' ? 'ትኩረት ጀምር' : 'Start Focus Timer'}
                                     >
                                       <Play size={12} fill="currentColor" className="ml-0.5" />
