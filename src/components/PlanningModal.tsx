@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, Clock, Calendar, ArrowRight } from 'lucide-react';
+import { X, Plus, Clock, Calendar, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useLivotion } from '../context/LivotionContext';
 import { DomainType } from '../types';
 import {
@@ -49,10 +49,12 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
 
   const [scheduleConflict, setScheduleConflict] = useState<ScheduleConflictResult | null>(null);
   const [isConflictModalOpen, setIsConflictModalOpen] = useState(false);
+  const [savedSuccessMessage, setSavedSuccessMessage] = useState<string | null>(null);
 
   // Sync with currently active category & pick next available free slot on open
   useEffect(() => {
     if (!isOpen) return;
+    setSavedSuccessMessage(null);
     const now = new Date();
     const todayStr = getLocalDateStr(now);
     setTaskDate(todayStr);
@@ -239,7 +241,24 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
     setTaskTitle('');
     try { soundEngine.playChime(); } catch {}
     try { confetti({ particleCount: 35, spread: 60, origin: { y: 0.6 } }); } catch {}
-    onClose();
+
+    const cadenceLabel =
+      cadence === 'daily'
+        ? taskDate
+        : cadence === 'weekly'
+        ? `Weekly (${selectedDays.length} ${selectedDays.length === 1 ? 'day' : 'days'})`
+        : `Monthly (${monthlyWeeks} weeks)`;
+
+    setSavedSuccessMessage(
+      language === 'am'
+        ? `"${cleanTitle}" ወደ ዋናው እቅድ ተቀምጧል!`
+        : `Saved "${cleanTitle}" to Main Plan (${cadenceLabel})`
+    );
+
+    setTimeout(() => {
+      setSavedSuccessMessage(null);
+      onClose();
+    }, 1250);
   };
 
   const DAY_CHIPS = [
@@ -295,7 +314,23 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
           </div>
         </div>
 
-        {/* Single-Function Plan Form synced with Main Plan */}
+        {/* Saved Confirmation State */}
+        {savedSuccessMessage ? (
+          <div className="py-8 px-4 text-center space-y-3 animate-fadeIn">
+            <div className="w-14 h-14 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center mx-auto shadow-xs">
+              <CheckCircle2 size={32} strokeWidth={2.5} />
+            </div>
+            <div className="space-y-1">
+              <h4 className="text-base font-black text-slate-900 dark:text-white">
+                {language === 'am' ? 'በተሳካ ሁኔታ ተቀምጧል!' : 'Saved Successfully!'}
+              </h4>
+              <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                {savedSuccessMessage}
+              </p>
+            </div>
+          </div>
+        ) : (
+        /* Single-Function Plan Form synced with Main Plan */
         <form onSubmit={handleAddToPlan} className="space-y-4">
           {/* 1. Select Category */}
           <div>
@@ -510,6 +545,7 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
             <span>{language === 'am' ? 'ወደ ዋናው እቅድ ጨምር' : 'Save to Main Plan'}</span>
           </button>
         </form>
+        )}
       </div>
 
       {/* Schedule Conflict Guard Modal */}
