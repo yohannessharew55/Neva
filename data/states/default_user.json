@@ -229,16 +229,29 @@
       "checklist": []
     },
     {
-      "title": "Hwhw",
-      "startTime": "08:00 AM",
+      "title": "kl",
+      "startTime": "07:00 AM",
       "durationMin": 45,
       "completed": false,
       "color": "#0082ff",
       "badge": "Architecture & Design",
       "domain": "ARCHITECTURE_DESIGN",
-      "checklist": [],
-      "id": "promoted-global-1795816036311-0",
-      "updatedAt": "2026-11-24T21:57:06.702Z"
+      "checklist": [
+        {
+          "id": "chk-1796214198967-1",
+          "text": "Initial set up",
+          "done": false
+        },
+        {
+          "id": "chk-1796214198967-2",
+          "text": "Execute deliberate focus",
+          "done": false
+        }
+      ],
+      "date": "2026-12-02",
+      "dayOfWeek": 3,
+      "id": "task-1796214198967-ujbdg",
+      "updatedAt": "2026-12-02T12:23:18.967Z"
     }
   ],
   "workouts": [],
@@ -343,7 +356,7 @@
       "inProgressItems": [],
       "achievedItems": [],
       "upcomingItems": [],
-      "stickyNoteColor": "charcoal",
+      "stickyNoteColor": "cyan",
       "dailyPlans": [],
       "triple8Type": "career"
     },
@@ -409,12 +422,12 @@
     }
   },
   "categoryOrder": [
-    "art",
-    "chess",
     "exercise",
-    "trading",
-    "music",
+    "art",
     "architecture",
+    "trading",
+    "chess",
+    "music",
     "devotion",
     "buffer"
   ],
@@ -449,6 +462,6 @@
       "updatedAt": "2026-11-23T20:03:04.778Z"
     }
   ],
-  "_updatedAt": "2026-11-27T21:47:30.653Z",
-  "_updatedTimestamp": 1795816050653
+  "_updatedAt": "2026-12-02T12:23:20.863Z",
+  "_updatedTimestamp": 1796214200863
 }
