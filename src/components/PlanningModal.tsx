@@ -555,7 +555,7 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
         isOpen={isConflictModalOpen}
         onClose={() => setIsConflictModalOpen(false)}
         conflict={scheduleConflict}
-        onSelectSuggestedSlot={(suggestedTime) => {
+        onApplySuggestedTime={(suggestedTime) => {
           setTaskTime(suggestedTime);
           setIsConflictModalOpen(false);
         }}

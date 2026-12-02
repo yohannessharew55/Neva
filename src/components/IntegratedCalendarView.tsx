@@ -1751,8 +1751,8 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
                                   <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                                     <button
                                       type="button"
-                                      onClick={() => handleToggleTask(task.id)}
-                                      disabled={isSelectedDatePast || isSelectedDateFuture}
+                                      onClick={() => toggleTaskCompletion(task.id)}
+                                      disabled={isPastDay || isFutureDay}
                                       className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition-all cursor-pointer ${
                                         task.completed
                                           ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
