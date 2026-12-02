@@ -74,8 +74,10 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
       timeFormat,
       isAlreadyScopedToDay: true,
     });
-    if (slots.length > 0) {
-      setTaskTime(slots[0].startTime);
+    if (slots.length > 0 && slots[0].start) {
+      setTaskTime(slots[0].start);
+    } else {
+      setTaskTime('08:00 AM');
     }
   }, [isOpen]);
 
@@ -124,8 +126,8 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
     const categoryTitle = selectedCat?.title || 'Focus';
     const categoryColor = selectedCat?.color || '#0082ff';
     const domain = getDomainType(taskCategory);
-    const cleanTitle = taskTitle.trim();
-    const startTimeVal = taskTime.trim() || 'Flexible';
+    const cleanTitle = (taskTitle || '').trim();
+    const startTimeVal = (taskTime || '08:00 AM').trim() || 'Flexible';
     const durationVal = Number(taskDuration) || 45;
 
     const conflict = checkScheduleConflict({
@@ -522,14 +524,14 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
                   <button
                     key={i}
                     type="button"
-                    onClick={() => setTaskTime(slot.startTime)}
+                    onClick={() => setTaskTime(slot.start)}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold transition cursor-pointer ${
-                      taskTime === slot.startTime
+                      taskTime === slot.start
                         ? 'bg-emerald-600 text-white shadow-xs'
                         : 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/60 hover:bg-emerald-100/60'
                     }`}
                   >
-                    {slot.startTime}
+                    {slot.start}
                   </button>
                 ))}
               </div>
