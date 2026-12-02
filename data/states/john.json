@@ -322,6 +322,36 @@
       "originalId": "promoted-global-1796051295709-5",
       "date": "2026-12-02",
       "completedAt": "2026-12-02T19:03:33.769Z"
+    },
+    {
+      "title": "Aagard’s calculation",
+      "startTime": "08:00 AM",
+      "durationMin": 45,
+      "completed": true,
+      "color": "#8b5cf6",
+      "badge": "Chess",
+      "domain": "CHESS",
+      "checklist": [],
+      "id": "inst-2026-12-02-promoted-global-1796051295709-1",
+      "updatedAt": "2026-12-02T19:03:36.608Z",
+      "completedAt": "2026-12-02T19:03:36.608Z",
+      "originalId": "promoted-global-1796051295709-1",
+      "date": "2026-12-02"
+    },
+    {
+      "title": "15+10 game and analysis",
+      "startTime": "08:45 AM",
+      "durationMin": 45,
+      "completed": true,
+      "color": "#8b5cf6",
+      "badge": "Chess",
+      "domain": "CHESS",
+      "checklist": [],
+      "id": "inst-2026-12-02-promoted-global-1796051295709-2",
+      "updatedAt": "2026-12-02T19:03:36.608Z",
+      "completedAt": "2026-12-02T19:03:36.608Z",
+      "originalId": "promoted-global-1796051295709-2",
+      "date": "2026-12-02"
     }
   ],
   "workouts": [],
@@ -520,7 +550,7 @@
   "dailyStickyNotes": [],
   "dailyStickyColor": "canary",
   "iosNotes": [],
-  "_updatedAt": "2026-12-02T19:03:35.421Z",
-  "_updatedTimestamp": 1796238215421,
+  "_updatedAt": "2026-12-02T19:03:38.110Z",
+  "_updatedTimestamp": 1796238218110,
   "_resetTimestamp": 1796022991089
 }
