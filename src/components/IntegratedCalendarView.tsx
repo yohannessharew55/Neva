@@ -306,6 +306,7 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
   // Active Date Selection (For Daily)
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
   const [dailySubView, setDailySubView] = useState<'day' | 'week'>('day');
+  const [agendaLayout, setAgendaLayout] = useState<'timeline' | 'streams'>('timeline');
   const [filterMode, setFilterMode] = useState<'all' | 'remaining' | 'done'>('all');
 
   const isViewingToday = useMemo(() => {
@@ -694,6 +695,60 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
 
     return groups;
   }, [activeTasks, categoryPlans, categoryOrder]);
+
+  // Chronological Time-of-Day Sections for Timeline Flow View
+  const timelineSections = useMemo(() => {
+    const sorted = [...activeTasks].sort((a, b) => {
+      const aMin = a.startTime && a.startTime !== 'Flexible' ? parseTimeToMinutes(a.startTime) : 9999;
+      const bMin = b.startTime && b.startTime !== 'Flexible' ? parseTimeToMinutes(b.startTime) : 9999;
+      return aMin - bMin;
+    });
+
+    const morning: ScheduleTask[] = [];
+    const afternoon: ScheduleTask[] = [];
+    const evening: ScheduleTask[] = [];
+
+    sorted.forEach((t) => {
+      if (!t.startTime || t.startTime === 'Flexible') {
+        evening.push(t);
+        return;
+      }
+      const mins = parseTimeToMinutes(t.startTime);
+      if (mins < 720) morning.push(t);
+      else if (mins < 1020) afternoon.push(t);
+      else evening.push(t);
+    });
+
+    return [
+      {
+        id: 'morning',
+        icon: '🌅',
+        label: language === 'am' ? 'ጧት' : 'Morning',
+        range: '5:00 AM – 11:59 AM',
+        accent: '#f59e0b',
+        tasks: morning,
+        totalMin: morning.reduce((s, t) => s + (t.durationMin || 0), 0),
+      },
+      {
+        id: 'afternoon',
+        icon: '☀️',
+        label: language === 'am' ? 'ከሰዓት' : 'Afternoon',
+        range: '12:00 PM – 4:59 PM',
+        accent: '#0082ff',
+        tasks: afternoon,
+        totalMin: afternoon.reduce((s, t) => s + (t.durationMin || 0), 0),
+      },
+      {
+        id: 'evening',
+        icon: '🌙',
+        label: language === 'am' ? 'ምሽት እና ተለዋዋጭ' : 'Evening & Flexible',
+        range: '5:00 PM+',
+        accent: '#8b5cf6',
+        tasks: evening,
+        totalMin: evening.reduce((s, t) => s + (t.durationMin || 0), 0),
+      },
+    ].filter((sec) => sec.tasks.length > 0);
+  }, [activeTasks, language]);
 
   const isSelectedSunday = selectedDate.getDay() === 0;
 
@@ -1519,25 +1574,24 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
               ))}
             </div>
 
-            {/* Daily Summary Card */}
-            <div className={`p-3.5 sm:p-4 rounded-2xl ${currentTheme.cardBg} border border-black/5 dark:border-white/5 shadow-xs relative z-10`}>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className={`text-xs sm:text-sm font-extrabold ${currentTheme.textPrimary} flex items-center gap-2`}>
+            {/* Daily Summary & View Mode Card */}
+            <div className={`p-3.5 sm:p-4 rounded-2xl ${currentTheme.cardBg} border border-black/5 dark:border-white/5 shadow-xs relative z-10 space-y-3`}>
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <div className={`text-xs sm:text-sm font-extrabold ${currentTheme.textPrimary} flex items-center gap-1.5`}>
                     <Clock size={15} className="text-[#0082ff]" />
                     <span>
-                      {language === 'am' ? 'የታቀደ ሰዓት:' : 'Planned:'}{' '}
                       <span className="text-[#0082ff]">{activeStats.totalHours}h</span>
                     </span>
-                    <span className="opacity-40">•</span>
+                    <span className="opacity-35">•</span>
                     <span>
-                      {activeStats.allCount}{' '}
-                      {language === 'am' ? 'ብሎኮች' : 'blocks'}
+                      {activeStats.doneCount}/{activeStats.allCount}{' '}
+                      {language === 'am' ? 'ተጠናቋል' : 'done'}
                     </span>
                   </div>
 
                   {/* Filter Pills */}
-                  <div className="flex items-center gap-1.5 mt-2">
+                  <div className="flex items-center gap-1">
                     {(['all', 'remaining', 'done'] as const).map(mode => (
                       <button
                         key={mode}
@@ -1558,13 +1612,43 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
                   </div>
                 </div>
 
-                <button
-                  onClick={() => handleOpenNewBlockModal()}
-                  className="px-4 py-2 rounded-2xl bg-[#0082ff] hover:bg-[#0070df] text-white font-bold text-xs sm:text-sm shadow-md flex items-center gap-2 cursor-pointer transition-transform active:scale-95"
-                >
-                  <Plus size={16} strokeWidth={2.5} />
-                  <span>{language === 'am' ? 'አዲስ ብሎክ' : 'Add Block'}</span>
-                </button>
+                {/* Creative Timeline vs Streams View Switcher */}
+                <div className="inline-flex items-center p-1 rounded-xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 text-[11px] font-bold">
+                  <button
+                    type="button"
+                    onClick={() => setAgendaLayout('timeline')}
+                    className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
+                      agendaLayout === 'timeline'
+                        ? 'bg-white dark:bg-slate-800 text-[#0082ff] shadow-xs'
+                        : `${currentTheme.textSecondary} hover:opacity-80`
+                    }`}
+                  >
+                    <Clock size={12} />
+                    <span>{language === 'am' ? 'ሰዓት' : 'Timeline'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAgendaLayout('streams')}
+                    className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
+                      agendaLayout === 'streams'
+                        ? 'bg-white dark:bg-slate-800 text-[#0082ff] shadow-xs'
+                        : `${currentTheme.textSecondary} hover:opacity-80`
+                    }`}
+                  >
+                    <LayoutGrid size={12} />
+                    <span>{language === 'am' ? 'ዘርፎች' : 'Streams'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Sleek Day Progress Bar */}
+              <div className="w-full h-1.5 rounded-full bg-black/8 dark:bg-white/10 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#0082ff] via-indigo-500 to-emerald-500 transition-all duration-500"
+                  style={{
+                    width: `${activeStats.allCount > 0 ? Math.round((activeStats.doneCount / activeStats.allCount) * 100) : 0}%`
+                  }}
+                />
               </div>
             </div>
 
@@ -1604,8 +1688,222 @@ export const IntegratedCalendarView: React.FC<IntegratedCalendarViewProps> = ({ 
                   </div>
                 )}
 
-                {/* Scheduled Blocks grouped by Category */}
-                {tasksGroupedByCategory.length > 0 ? (
+                {/* CREATIVE TIMELINE FLOW VIEW (Morning -> Afternoon -> Evening) */}
+                {agendaLayout === 'timeline' ? (
+                  timelineSections.length > 0 ? (
+                    <div className="space-y-5">
+                      {timelineSections.map((section) => (
+                        <div key={section.id} className="space-y-2.5">
+                          {/* Section Header */}
+                          <div className="flex items-center justify-between px-1">
+                            <div className="flex items-center gap-2">
+                              <span className="text-base">{section.icon}</span>
+                              <span className={`text-xs sm:text-sm font-black tracking-tight ${currentTheme.textPrimary}`}>
+                                {section.label}
+                              </span>
+                              <span className="text-[10px] font-mono text-slate-400 hidden sm:inline">
+                                {section.range}
+                              </span>
+                            </div>
+                            <span
+                              className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border"
+                              style={{
+                                backgroundColor: `${section.accent}15`,
+                                color: section.accent,
+                                borderColor: `${section.accent}30`
+                              }}
+                            >
+                              {section.tasks.length} • {formatTaskDuration(section.totalMin)}
+                            </span>
+                          </div>
+
+                          {/* Glowing Vertical Timeline Rail */}
+                          <div className="relative pl-5 sm:pl-6 space-y-2.5 before:content-[''] before:absolute before:left-[9px] sm:before:left-[11px] before:top-2 before:bottom-2 before:w-[2px] before:rounded-full before:bg-gradient-to-b before:from-slate-300/80 before:via-slate-300/50 before:to-transparent dark:before:from-slate-700/80 dark:before:via-slate-700/40">
+                            {section.tasks.map((task) => {
+                              const catInfo = resolveTaskCategory(task);
+                              const CatIcon = catInfo.Icon;
+                              const isActive = activeTask?.id === task.id;
+                              const timeRange = formatTimeRange(task.startTime, task.durationMin);
+
+                              return (
+                                <div
+                                  key={task.id}
+                                  className={`relative rounded-2xl border p-3 sm:p-3.5 transition-all backdrop-blur-md flex items-center justify-between gap-2.5 ${
+                                    openTaskMenuId === task.id ? 'z-40' : 'z-10'
+                                  } ${
+                                    task.completed
+                                      ? 'opacity-70 bg-black/[0.03] dark:bg-white/[0.02] border-black/5 dark:border-white/5'
+                                      : isActive
+                                      ? 'ring-2 shadow-lg bg-white/95 dark:bg-slate-900/90'
+                                      : 'bg-white/85 dark:bg-slate-900/70 border-black/8 dark:border-white/10 hover:shadow-md hover:scale-[1.005]'
+                                  }`}
+                                  style={isActive ? { borderColor: catInfo.color, boxShadow: `0 6px 24px -4px ${catInfo.color}30` } : undefined}
+                                >
+                                  {/* Timeline Node Dot */}
+                                  <span
+                                    className={`absolute -left-[20px] sm:-left-[23px] top-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2 border-white dark:border-slate-900 shadow-xs transition-transform ${
+                                      isActive ? 'scale-125 animate-pulse' : ''
+                                    }`}
+                                    style={{ backgroundColor: task.completed ? '#10b981' : catInfo.color }}
+                                  />
+
+                                  {/* Left: Checkbox + Time & Title */}
+                                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleToggleTask(task.id)}
+                                      disabled={isSelectedDatePast || isSelectedDateFuture}
+                                      className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+                                        task.completed
+                                          ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
+                                          : 'border-slate-300 dark:border-slate-600 hover:border-[#0082ff]'
+                                      }`}
+                                    >
+                                      {task.completed && <Check size={12} strokeWidth={3} />}
+                                    </button>
+
+                                    <div className="min-w-0 flex-1">
+                                      <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
+                                        <span className="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400">
+                                          {timeRange}
+                                        </span>
+                                        <span
+                                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9.5px] font-bold"
+                                          style={{
+                                            backgroundColor: `${catInfo.color}18`,
+                                            color: catInfo.color,
+                                          }}
+                                        >
+                                          <CatIcon size={10} />
+                                          <span>{getCategoryTitleTranslated(catInfo.id, catInfo.title)}</span>
+                                        </span>
+                                        <span className="text-[10px] font-mono font-bold text-slate-400">
+                                          {formatTaskDuration(task.durationMin)}
+                                        </span>
+                                      </div>
+
+                                      <h4 className={`text-xs sm:text-sm font-bold tracking-tight truncate ${
+                                        task.completed ? 'line-through text-slate-400 dark:text-slate-500' : currentTheme.textPrimary
+                                      }`}>
+                                        {task.title}
+                                      </h4>
+                                    </div>
+                                  </div>
+
+                                  {/* Right: Play + Edit + 3-Dots Menu */}
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        startTimerForTask(task);
+                                        try { soundEngine.playBlockTimerStartMusic(); } catch {}
+                                      }}
+                                      className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer border hover:scale-105 active:scale-90"
+                                      style={{
+                                        backgroundColor: `${catInfo.color}18`,
+                                        color: catInfo.color,
+                                        borderColor: `${catInfo.color}35`
+                                      }}
+                                      title={language === 'am' ? 'ትኩረት ጀምር' : 'Start Focus Timer'}
+                                    >
+                                      <Play size={12} fill="currentColor" className="ml-0.5" />
+                                    </button>
+
+                                    <div className="relative">
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setOpenTaskMenuId(openTaskMenuId === task.id ? null : task.id);
+                                        }}
+                                        className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                                        title={language === 'am' ? 'ተጨማሪ አማራጮች' : 'More Options'}
+                                      >
+                                        <MoreVertical size={14} />
+                                      </button>
+
+                                      {openTaskMenuId === task.id && (
+                                        <>
+                                          <div
+                                            className="fixed inset-0 z-40"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              setOpenTaskMenuId(null);
+                                            }}
+                                          />
+                                          <div className="absolute right-0 top-full mt-1 z-50 w-36 bg-white dark:bg-[#1a202c] rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800 p-1.5 animate-fadeIn space-y-0.5">
+                                            <button
+                                              type="button"
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                setOpenTaskMenuId(null);
+                                                handleOpenEditBlockModal(task);
+                                              }}
+                                              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-[#0082ff] transition-colors cursor-pointer"
+                                            >
+                                              <Edit3 size={13} className="text-indigo-500" />
+                                              <span>{language === 'am' ? 'አስተካክል' : 'Edit'}</span>
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                setOpenTaskMenuId(null);
+                                                addTask({
+                                                  title: `${task.title} (Copy)`,
+                                                  startTime: task.startTime,
+                                                  durationMin: task.durationMin,
+                                                  domain: task.domain,
+                                                  badge: task.badge,
+                                                  color: task.color,
+                                                  completed: false,
+                                                  date: task.date,
+                                                });
+                                                try { soundEngine.playPencil(); } catch {}
+                                              }}
+                                              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors cursor-pointer"
+                                            >
+                                              <Plus size={13} className="text-[#0082ff]" />
+                                              <span>{language === 'am' ? 'ቅዳ' : 'Duplicate'}</span>
+                                            </button>
+                                            <div className="h-px bg-slate-100 dark:bg-slate-800 my-0.5" />
+                                            <button
+                                              type="button"
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                setOpenTaskMenuId(null);
+                                                handleDeleteTask(task.id);
+                                              }}
+                                              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-colors cursor-pointer"
+                                            >
+                                              <Trash2 size={13} className="text-rose-500" />
+                                              <span>{language === 'am' ? 'አስወግድ' : 'Remove'}</span>
+                                            </button>
+                                          </div>
+                                        </>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className={`p-8 rounded-3xl ${currentTheme.cardBg} border border-dashed border-black/10 dark:border-white/10 text-center space-y-2.5`}>
+                      <div className="text-3xl">✨</div>
+                      <div className={`text-sm font-bold ${currentTheme.textPrimary}`}>
+                        {language === 'am' ? 'ለዚህ ቀን ምንም የታቀደ ብሎክ የለም' : 'Your canvas is open for today'}
+                      </div>
+                      <p className="text-xs text-slate-400">
+                        {language === 'am' ? 'ከላይ ያለውን + ቁልፍ ተጭነው የእለቱን እቅድ ይፍጠሩ' : 'Tap + to add your first focused block to the timeline.'}
+                      </p>
+                    </div>
+                  )
+                ) : tasksGroupedByCategory.length > 0 ? (
                   tasksGroupedByCategory.map((group) => {
                     const CatIcon = group.category.Icon;
                     const isExpanded = expandedCategories[group.category.id] !== false;

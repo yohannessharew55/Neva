@@ -12,6 +12,7 @@ import { DurationPicker } from './DurationPicker';
 import { resolveCategoryIcon } from '../utils/categoryIcons';
 import { getLocalDateStr } from '../utils/dateUtils';
 import { soundEngine } from '../utils/audio';
+import confetti from 'canvas-confetti';
 
 interface PlanningModalProps {
   isOpen: boolean;
@@ -23,6 +24,8 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
   const {
     addTask,
     categoryPlans,
+    updateCategorySchedule,
+    selectedCategoryId,
     getDaySchedule,
     setActiveTab,
     timeFormat,
@@ -37,20 +40,32 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
   const [taskDate, setTaskDate] = useState<string>(() => getLocalDateStr(new Date()));
   const [taskTime, setTaskTime] = useState('08:00 AM');
   const [taskDuration, setTaskDuration] = useState(45);
+  const [cadence, setCadence] = useState<'daily' | 'weekly'>('daily');
+  const [selectedDays, setSelectedDays] = useState<number[]>(() => {
+    const d = new Date();
+    return [(d.getDay() + 6) % 7 + 1];
+  });
 
   const [scheduleConflict, setScheduleConflict] = useState<ScheduleConflictResult | null>(null);
   const [isConflictModalOpen, setIsConflictModalOpen] = useState(false);
 
-  // Ensure selected category always exists & pick next available free slot on open
+  // Sync with currently active category & pick next available free slot on open
   useEffect(() => {
     if (!isOpen) return;
-    const todayStr = getLocalDateStr(new Date());
+    const now = new Date();
+    const todayStr = getLocalDateStr(now);
     setTaskDate(todayStr);
-    if (!categoryPlans[taskCategory] && categories[0]?.id) {
+    setCadence('daily');
+    setSelectedDays([(now.getDay() + 6) % 7 + 1]);
+
+    if (selectedCategoryId && categoryPlans[selectedCategoryId]) {
+      setTaskCategory(selectedCategoryId);
+    } else if (!categoryPlans[taskCategory] && categories[0]?.id) {
       setTaskCategory(categories[0].id);
     }
+
     const slots = getAvailableFreeSlots({
-      existingTasks: getDaySchedule(new Date()).tasks,
+      existingTasks: getDaySchedule(now).tasks,
       dateStr: todayStr,
       proposedDurationMin: Number(taskDuration) || 45,
       timeFormat,
@@ -65,6 +80,7 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
 
   const [y, m, d] = taskDate.split('-').map(Number);
   const selectedDateObj = new Date(y, (m || 1) - 1, d || 1);
+  const selectedDow = (selectedDateObj.getDay() + 6) % 7 + 1;
   const dayTasks = getDaySchedule(selectedDateObj).tasks;
 
   const availableFreeSlots = getAvailableFreeSlots({
@@ -88,22 +104,38 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
     }
   };
 
+  const toggleDay = (dow: number) => {
+    setSelectedDays((prev) => {
+      if (prev.includes(dow)) {
+        return prev.length > 1 ? prev.filter((item) => item !== dow) : prev;
+      }
+      return [...prev, dow].sort((a, b) => a - b);
+    });
+  };
+
   const handleAddToPlan = (e: React.FormEvent) => {
     e.preventDefault();
     if (!taskTitle.trim()) return;
 
     const selectedCat = categoryPlans[taskCategory] || categories[0];
+    const categoryTitle = selectedCat?.title || 'Focus';
+    const categoryColor = selectedCat?.color || '#0082ff';
+    const domain = getDomainType(taskCategory);
+    const cleanTitle = taskTitle.trim();
+    const startTimeVal = taskTime.trim() || 'Flexible';
+    const durationVal = Number(taskDuration) || 45;
 
     const conflict = checkScheduleConflict({
       proposedTask: {
-        title: taskTitle.trim(),
-        startTime: taskTime.trim() || 'Flexible',
-        durationMin: Number(taskDuration),
+        title: cleanTitle,
+        startTime: startTimeVal,
+        durationMin: durationVal,
         categoryId: taskCategory,
-        domain: getDomainType(taskCategory),
-        badge: selectedCat?.title?.split(' ')[0] || 'Focus',
+        domain,
+        badge: categoryTitle,
       },
       dateStr: taskDate,
+      dayOfWeek: cadence === 'weekly' ? selectedDays[0] : undefined,
       existingTasks: dayTasks,
       isAlreadyScopedToDay: true,
       categoryPlans,
@@ -117,25 +149,72 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
       return;
     }
 
-    addTask({
-      domain: getDomainType(taskCategory),
-      title: taskTitle.trim(),
-      startTime: taskTime.trim() || 'Flexible',
-      durationMin: Number(taskDuration),
-      completed: false,
-      date: taskDate,
-      color: selectedCat?.color || '#0082ff',
-      badge: selectedCat?.title?.split(' ')[0] || 'Focus',
-      checklist: [
-        { id: `c-${Date.now()}-1`, text: 'Initial set up', done: false },
-        { id: `c-${Date.now()}-2`, text: 'Execute deliberate focus', done: false },
-      ],
-    });
+    const defaultChecklist = [
+      { id: `chk-${Date.now()}-1`, text: 'Initial set up', done: false },
+      { id: `chk-${Date.now()}-2`, text: 'Execute deliberate focus', done: false },
+    ];
+
+    if (cadence === 'daily') {
+      addTask({
+        title: cleanTitle,
+        startTime: startTimeVal,
+        durationMin: durationVal,
+        completed: false,
+        color: categoryColor,
+        badge: categoryTitle,
+        domain,
+        checklist: defaultChecklist,
+        date: taskDate,
+        dayOfWeek: selectedDow,
+      });
+    } else {
+      // Weekly cadence: add across selected days of the week & collaborate with Main Plan weeklyScheduleSummary
+      const currentDow = (selectedDateObj.getDay() + 6) % 7 + 1;
+      const monday = new Date(selectedDateObj);
+      monday.setDate(selectedDateObj.getDate() - (currentDow - 1));
+
+      selectedDays.forEach((dayNum) => {
+        const targetD = new Date(monday);
+        targetD.setDate(monday.getDate() + (dayNum - 1));
+        const tDateStr = getLocalDateStr(targetD);
+        addTask({
+          title: cleanTitle,
+          startTime: startTimeVal,
+          durationMin: durationVal,
+          completed: false,
+          color: categoryColor,
+          badge: categoryTitle,
+          domain,
+          checklist: defaultChecklist,
+          date: tDateStr,
+          dayOfWeek: dayNum,
+        });
+      });
+
+      try {
+        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const existingSummary = selectedCat?.weeklyScheduleSummary || [];
+        const newSlots = selectedDays.map((dn) => `${dayNames[dn - 1]} ${startTimeVal}: ${cleanTitle} (${durationVal}m)`);
+        const mergedSummary = Array.from(new Set([...existingSummary, ...newSlots]));
+        updateCategorySchedule(taskCategory, mergedSummary, selectedCat?.weeklyTargetHours || 5);
+      } catch {}
+    }
 
     setTaskTitle('');
-    try { soundEngine.playPencil(); } catch {}
+    try { soundEngine.playChime(); } catch {}
+    try { confetti({ particleCount: 35, spread: 60, origin: { y: 0.6 } }); } catch {}
     onClose();
   };
+
+  const DAY_CHIPS = [
+    { dow: 1, label: 'Mon' },
+    { dow: 2, label: 'Tue' },
+    { dow: 3, label: 'Wed' },
+    { dow: 4, label: 'Thu' },
+    { dow: 5, label: 'Fri' },
+    { dow: 6, label: 'Sat' },
+    { dow: 7, label: 'Sun' },
+  ];
 
   return (
     <div
@@ -154,7 +233,7 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">
-                {language === 'am' ? 'አዲስ የእቅድ ብሎክ ጨምር' : 'Quick Plan Block'}
+                {language === 'am' ? 'አዲስ የእቅድ ብሎክ ጨምር' : 'Plan Routine Block'}
               </h3>
             </div>
           </div>
@@ -167,7 +246,7 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
               }}
               className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-[#0082ff] hover:bg-blue-50 dark:hover:bg-blue-900/30 flex items-center gap-1 transition cursor-pointer"
             >
-              <span>{language === 'am' ? 'ሙሉ እቅድ' : 'Full Plan'}</span>
+              <span>{language === 'am' ? 'ሙሉ እቅድ' : 'Open Plan'}</span>
               <ArrowRight size={12} />
             </button>
             <button
@@ -180,7 +259,7 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
           </div>
         </div>
 
-        {/* Single-Function Simplified Plan Form */}
+        {/* Single-Function Plan Form synced with Main Plan */}
         <form onSubmit={handleAddToPlan} className="space-y-4">
           {/* 1. Select Category */}
           <div>
@@ -228,48 +307,101 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
               autoFocus
               value={taskTitle}
               onChange={(e) => setTaskTitle(e.target.value)}
-              placeholder={language === 'am' ? 'ለምሳሌ፡ የጧት ስፖርት ወይም ቼዝ...' : 'e.g., Deep Focus Session or Workout'}
+              placeholder={language === 'am' ? 'ለምሳሌ፡ የጧት ስፖርት ወይም ቼዝ...' : 'e.g., Deep Tactics Puzzles or Compound Workout'}
               className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-[#0082ff]"
             />
           </div>
 
-          {/* 3. Date, Start Time & Duration */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div>
-              <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
-                {language === 'am' ? 'ቀን' : 'Date'}
-              </label>
-              <input
-                type="date"
-                value={taskDate}
-                onChange={(e) => setTaskDate(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-[#0082ff]"
-              />
+          {/* 3. Date / Cadence + Start Time & Duration */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl text-[11px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setCadence('daily')}
+                  className={`px-3 py-1 rounded-lg transition cursor-pointer ${
+                    cadence === 'daily'
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {language === 'am' ? 'ነጠላ ቀን' : 'Single Day'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCadence('weekly')}
+                  className={`px-3 py-1 rounded-lg transition cursor-pointer ${
+                    cadence === 'weekly'
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {language === 'am' ? 'ሳምንታዊ' : 'Repeat Weekly'}
+                </button>
+              </div>
             </div>
 
-            <div>
-              <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
-                {language === 'am' ? 'መጀመሪያ ሰዓት' : 'Start Time'}
-              </label>
-              <input
-                type="text"
-                value={taskTime}
-                onChange={(e) => setTaskTime(e.target.value)}
-                placeholder="08:00 AM"
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-[#0082ff]"
-              />
-            </div>
+            {cadence === 'weekly' && (
+              <div className="flex flex-wrap gap-1.5">
+                {DAY_CHIPS.map((dc) => {
+                  const active = selectedDays.includes(dc.dow);
+                  return (
+                    <button
+                      key={dc.dow}
+                      type="button"
+                      onClick={() => toggleDay(dc.dow)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer border ${
+                        active
+                          ? 'bg-[#0082ff] text-white border-[#0082ff] shadow-xs'
+                          : 'bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                      }`}
+                    >
+                      {dc.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
-            <div>
-              <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
-                {language === 'am' ? 'ቆይታ' : 'Duration'}
-              </label>
-              <DurationPicker
-                value={taskDuration}
-                onChange={setTaskDuration}
-                size="md"
-                className="w-full justify-between"
-              />
+            <div className={`grid gap-2.5 ${cadence === 'daily' ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'}`}>
+              {cadence === 'daily' && (
+                <div>
+                  <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
+                    {language === 'am' ? 'ቀን' : 'Date'}
+                  </label>
+                  <input
+                    type="date"
+                    value={taskDate}
+                    onChange={(e) => setTaskDate(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-[#0082ff]"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
+                  {language === 'am' ? 'መጀመሪያ ሰዓት' : 'Start Time'}
+                </label>
+                <input
+                  type="text"
+                  value={taskTime}
+                  onChange={(e) => setTaskTime(e.target.value)}
+                  placeholder="08:00 AM"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-[#0082ff]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
+                  {language === 'am' ? 'ቆይታ' : 'Duration'}
+                </label>
+                <DurationPicker
+                  value={taskDuration}
+                  onChange={setTaskDuration}
+                  size="md"
+                  className="w-full justify-between"
+                />
+              </div>
             </div>
           </div>
 
@@ -305,7 +437,7 @@ export const PlanningModal: React.FC<PlanningModalProps> = ({ isOpen, onClose })
             className="w-full py-3 bg-[#0082ff] hover:bg-blue-600 text-white rounded-2xl text-xs font-bold shadow-sm transition cursor-pointer active:scale-98 flex items-center justify-center gap-2"
           >
             <Plus size={16} />
-            <span>{language === 'am' ? 'ወደ እቅድ ጨምር' : 'Add to Plan'}</span>
+            <span>{language === 'am' ? 'ወደ ዋናው እቅድ ጨምር' : 'Save to Main Plan'}</span>
           </button>
         </form>
       </div>
